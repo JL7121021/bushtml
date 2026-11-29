@@ -470,7 +470,7 @@ button,a,input,label,[role="button"]{touch-action:manipulation}
         <button class="drag-handle" type="button" data-drag-panel="hourly" aria-label="拖動排序未來24小時預報" title="拖動排序"><svg class="ico" aria-hidden="true"><use href="#i-grip"></use></svg></button>
       </div>
       <div class="wx-rain-sources" aria-label="下雨機會來源與預報間隔"><span class="rain-src"><b>天文台</b> 今日 <em id="hkoRain">--</em></span><span class="rain-sep" aria-hidden="true">|</span><span class="rain-src"><a href="https://open-meteo.com/" target="_blank" rel="noopener"><b>Open-Meteo</b></a> 現在 <em id="omRain">--</em></span><span class="rain-sep" aria-hidden="true">|</span><span class="rain-step">每 <label class="hourly-step"><select id="hourlyStep" aria-label="逐小時預報間隔"><option value="1">1</option><option value="2">2</option><option value="3" selected>3</option></select></label> 小時</span></div>
-      <div class="hourly-scroll"><button class="hourly-arrow" id="hourlyPrev" type="button" aria-label="上一小時" title="向左">‹</button><div class="wx-hours" id="wxHours"></div><button class="hourly-arrow" id="hourlyNext" type="button" aria-label="下一小時" title="向右">›</button></div>
+      <div class="hourly-scroll"><div class="wx-hours" id="wxHours"></div><button class="hourly-arrow" id="hourlyNext" type="button" aria-label="下一小時" title="向右">›</button></div>
     </section>
 
     <section class="card news-card" id="panelNews" data-panel="news" aria-labelledby="newsTitle">
@@ -570,7 +570,7 @@ button,a,input,label,[role="button"]{touch-action:manipulation}
 <noscript><p style="text-align:center;padding:24px">請開啟 JavaScript 以查看實時班次及天氣。</p></noscript>
 <script>
 'use strict';
-const VERSION='1.0.59';
+const VERSION='1.0.60';
 /* ===== config ===== */
 const API = {
   routes: 'https://data.etabus.gov.hk/v1/transport/kmb/route/',
@@ -1783,10 +1783,10 @@ function updateBgMetadata(info) {
       const diff=info.target-Date.now();
       const arrival=timeOf(info.target+state.walkMin*60000);
       if (diff>0 && !state.arrivalPhase) {
-        const mins=Math.ceil(diff/60000);
-        title=`出門 ${fmtCountdown(diff)} · ${Math.ceil(diff/60000)} 分鐘`;
+        const mins=Math.ceil(diff/60000), secs=Math.max(0,Math.floor(diff/1000));
+        title=`出門 ${fmtCountdown(diff)} · ${mins} 分鐘`;
         artist=`${timeOf(info.target)} 出門 · ${arrival} 到站 · ${route}`;
-        icon=(mins>=1&&mins<=45)?`png/${mins}.png`:'png/45plus.png';
+        icon=`png/sec/${pad2(secs%60)}.png`;
       } else {
         const armed=(Date.now()-(state.dueSince||Date.now()))>=15000;
         const arrivalDiff=(info.arrival!=null&&Number.isFinite(info.arrival))?info.arrival-Date.now():null;
@@ -1794,12 +1794,12 @@ function updateBgMetadata(info) {
           const prepMs=Math.max(0,15000-(Date.now()-(state.dueSince||Date.now())));
           title=`準備出發 · ${fmtCountdown(prepMs)}`;
           artist=`${timeOf(info.target)} 出門 · ${arrival} 到站 · ${route}`;
-          icon='png/arrive.png';
+          icon=`png/sec/${pad2(Math.ceil(prepMs/1000))}.png`;
         } else if (arrivalDiff>0) {
-          const amins=Math.ceil(arrivalDiff/60000);
+          const amins=Math.ceil(arrivalDiff/60000), asecs=Math.max(0,Math.ceil(arrivalDiff/1000));
           title=`到站倒數 · ${fmtCountdown(arrivalDiff)} · ${amins} 分鐘`;
           artist=`已出門 · ${arrival} 到站 · ${route}`;
-          icon=(amins>=1&&amins<=45)?`png/${amins}.png`:'png/45plus.png';
+          icon=`png/sec/${pad2(asecs%60)}.png`;
         } else {
           title='已到站';
           artist=`${arrival} 到站 · ${route}`;
@@ -1810,19 +1810,12 @@ function updateBgMetadata(info) {
     const album=state.alertOn?'提示響鬧中':'九巴／龍運到站';
     const key=title+'|'+artist+'|'+album+'|'+icon;
     if (key!==state.bgMetaKey) {
-      const iconChanged=icon!==state.bgMetaIcon;
       state.bgMetaKey=key; state.bgMetaIcon=icon;
       const meta=new MediaMetadata({
         title, artist, album,
         artwork:[{src:new URL(icon,location.href).href,sizes:'512x512',type:'image/png'}]
       });
-      // 每秒倒數只直接替換；只有圖示切換時先清空再重設，避免 iOS 不停重啟 session 交畀其他 PWA
-      if (iconChanged) {
-        try { navigator.mediaSession.metadata=null; } catch {}
-        setTimeout(()=>{ try { navigator.mediaSession.metadata=meta; } catch {} },0);
-      } else {
-        try { navigator.mediaSession.metadata=meta; } catch {}
-      }
+      try { navigator.mediaSession.metadata=meta; } catch {}
     }
     navigator.mediaSession.playbackState=state.bgAudioOn?'playing':'paused';
   } catch {}
@@ -2191,9 +2184,8 @@ function bindEvents() {
   if (/iPad|iPhone|iPod/.test(navigator.userAgent)) {
     $('#wxAppLink')?.addEventListener('click',(e)=>{ e.preventDefault(); location.href='itms-apps://itunes.apple.com/app/id361319719'; });
   }
-  const scrollHourly=(dir)=>{ const b=$('#wxHours'); if(b&&b.dataset.scrollable==='1') b.scrollLeft+=dir*132; };
-  $('#hourlyPrev').addEventListener('click',()=>scrollHourly(-1));
-  $('#hourlyNext').addEventListener('click',()=>scrollHourly(1));
+  const scrollHourly=()=>{ const b=$('#wxHours'); if(b&&b.dataset.scrollable==='1') b.scrollLeft+=132; };
+  $('#hourlyNext').addEventListener('click',scrollHourly);
   $('#hourlyStep').addEventListener('change',(e)=>{
     const n=Number(e.target.value); state.hourlyStep=[1,2,3].includes(n)?n:3;
     writeJSON(KEYS.hourlyStep,state.hourlyStep); renderHourly(); toast(`逐小時預報：每 ${state.hourlyStep} 小時`);
