@@ -71,7 +71,7 @@ button,input{font-family:inherit} button{cursor:pointer;color:inherit} button:ac
 .theme-btn{width:28px;height:28px;font-size:12px}
 .theme-btn:active,.mini-btn:active{box-shadow:var(--in-sm)}
 .theme-btn[aria-pressed="true"]{box-shadow:var(--in-sm);color:var(--accent)}
-body.simple-mode .scene.add,body.simple-mode .panel-moves,body.simple-mode .alert-config,body.simple-mode .service-news,body.simple-mode .route-news-list,body.simple-mode .a2hs{display:none!important}
+body.simple-mode .scene.add,body.simple-mode .panel-moves,body.simple-mode .alert-config,body.simple-mode .service-news,body.simple-mode .route-news-list,body.simple-mode .test-actions,body.simple-mode .test-log,body.simple-mode .test-status,body.simple-mode .a2hs{display:none!important}
 .a2hs{display:flex;align-items:center;gap:8px;margin-top:5px;padding:6px 9px;border-radius:14px;background:var(--surface);box-shadow:var(--out-sm);font-size:11px;color:var(--ink2);line-height:1.4}
 .a2hs b{color:var(--ink)} .a2hs button{margin-left:auto;flex:none;border:0;border-radius:999px;padding:4px 10px;background:var(--surface);box-shadow:var(--out-xs);color:var(--ink3);font-size:11px}
 .utility-bar{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
@@ -87,6 +87,16 @@ body.simple-mode .scene.add,body.simple-mode .panel-moves,body.simple-mode .aler
 .info-btn{width:20px;height:20px;flex:none;border:0;border-radius:50%;background:var(--surface);box-shadow:var(--out-xs);color:var(--ink3);font-size:11px;font-weight:800;line-height:1;display:grid;place-items:center}
 .info-btn[aria-expanded="true"]{box-shadow:var(--in-sm);color:var(--accent)}
 .bus-help,.leave-help{margin:-2px 0 6px;padding:7px 9px;border-radius:11px;background:var(--surface);box-shadow:var(--in-sm);color:var(--ink2);font-size:10.5px;line-height:1.5}
+.test-status{display:flex;gap:5px;flex-wrap:wrap;margin:0 0 7px}
+.test-status span{font-size:9px;color:var(--ink3);padding:2px 6px;border-radius:999px;background:var(--surface);box-shadow:var(--out-xs)}
+.test-status b{color:var(--accent)}
+.test-actions{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.test-actions .util-btn{flex:none;min-width:0;padding:7px 10px;font-size:10.5px}
+.test-delay{display:inline-flex;align-items:center;gap:4px;font-size:10px;color:var(--ink3)}
+.test-delay select{border:0;border-radius:999px;padding:7px 9px;background:var(--surface);box-shadow:var(--out-xs);color:var(--accent);font-size:10.5px;font-weight:700;-webkit-appearance:none}
+.test-running{display:flex;align-items:baseline;gap:8px;margin-top:7px;font-size:10.5px;color:var(--ink3)}
+.test-running strong{font-size:18px;color:var(--accent);font-variant-numeric:tabular-nums}
+.test-log{margin-top:5px;padding:6px 8px;border-radius:10px;background:var(--surface);box-shadow:var(--in-sm);font-size:10px;line-height:1.5;color:var(--ink2);min-height:30px;max-height:76px;overflow:auto}
 .wx-ico{color:#f5a623}.head-note{margin-left:auto;font-size:11px;color:var(--ink3);font-variant-numeric:tabular-nums}
 .wx-hourly-card .card-head h2{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .panel-moves{display:inline-flex;gap:6px;margin-left:2px;flex:none}
@@ -421,6 +431,28 @@ button,a,input,label,[role="button"]{touch-action:manipulation}
       <div class="news-note" id="newsNote">預設隱藏，按「顯示新聞」才會載入，減少開啟時間。</div>
       <div class="news-groups" id="newsList" hidden></div>
     </section>
+
+    <section class="card test-card" id="panelTest" data-panel="test" aria-labelledby="testTitle">
+      <div class="card-head">
+        <div class="head-ico" aria-hidden="true">🧪</div>
+        <h2 id="testTitle">背景通知測試</h2>
+        <button class="info-btn" id="testHelpBtn" type="button" aria-expanded="false" aria-controls="testHelp" aria-label="背景通知測試說明" title="測試說明">i</button>
+        <div class="panel-moves" aria-label="排列背景通知測試">
+          <button class="panel-move-btn" type="button" data-move-panel="test" data-dir="up" aria-label="將背景通知測試上移">↑</button>
+          <button class="panel-move-btn" type="button" data-move-panel="test" data-dir="down" aria-label="將背景通知測試下移">↓</button>
+        </div>
+      </div>
+      <div class="test-help" id="testHelp" hidden>前景測試：網頁／分頁仍開著，用時間戳＋每秒檢查，到點播自訂音效。背景測試：同時開啟動態島（Media Session），到點用緊背景音訊 element 播提示音。關閉 Safari 或真正背景 Web Push 需要後端排程；iOS 要先加入主畫面至能收推播，此卡只做本機模擬通知。</div>
+      <div class="test-status" id="testStatus"></div>
+      <div class="test-actions">
+        <label class="test-delay">測 <select id="testDelay" aria-label="測試間隔"><option value="10">10 秒</option><option value="60">1 分鐘</option><option value="1200" selected>20 分鐘</option></select></label>
+        <button class="util-btn" id="testFgBtn" type="button">前景計時</button>
+        <button class="util-btn" id="testBgBtn" type="button">背景計時</button>
+        <button class="util-btn" id="testPushBtn" type="button">通知測試</button>
+      </div>
+      <div class="test-running"><span id="testMode">未開始</span><strong id="testCountdown">--:--</strong></div>
+      <div class="test-log" id="testLog" aria-live="polite">尚未測試。</div>
+    </section>
   </main>
   <footer class="foot">
     <div class="utility-bar footer-utilities" aria-label="背景與測試音">
@@ -465,12 +497,12 @@ button,a,input,label,[role="button"]{touch-action:manipulation}
   <div class="grab" aria-hidden="true"></div>
   <div class="sheet-head"><h2 id="walkSheetTitle">自訂提前分鐘</h2><button class="close-btn" type="button" data-close-sheet aria-label="關閉">✕</button></div>
   <div class="sheet-body">
-    <div class="group-label">四個快捷按鈕（1–30 分鐘）</div>
+    <div class="group-label">四個快捷按鈕（0–30 分鐘）</div>
     <div class="preset-inputs">
-      <input id="walkPreset0" type="number" min="1" max="30" inputmode="numeric" aria-label="第一個提前分鐘">
-      <input id="walkPreset1" type="number" min="1" max="30" inputmode="numeric" aria-label="第二個提前分鐘">
-      <input id="walkPreset2" type="number" min="1" max="30" inputmode="numeric" aria-label="第三個提前分鐘">
-      <input id="walkPreset3" type="number" min="1" max="30" inputmode="numeric" aria-label="第四個提前分鐘">
+      <input id="walkPreset0" type="number" min="0" max="30" inputmode="numeric" aria-label="第一個提前分鐘">
+      <input id="walkPreset1" type="number" min="0" max="30" inputmode="numeric" aria-label="第二個提前分鐘">
+      <input id="walkPreset2" type="number" min="0" max="30" inputmode="numeric" aria-label="第三個提前分鐘">
+      <input id="walkPreset3" type="number" min="0" max="30" inputmode="numeric" aria-label="第四個提前分鐘">
     </div>
     <button class="preset-save" id="walkPresetSave" type="button">儲存</button>
     <p class="preset-note">按「儲存」後會記住設定，下次開啟繼續使用。直接關閉或點背景即取消。</p>
@@ -480,7 +512,7 @@ button,a,input,label,[role="button"]{touch-action:manipulation}
 <noscript><p style="text-align:center;padding:24px">請開啟 JavaScript 以查看實時班次及天氣。</p></noscript>
 <script>
 'use strict';
-const VERSION='1.0.44';
+const VERSION='1.0.45';
 /* ===== config ===== */
 const API = {
   routes: 'https://data.etabus.gov.hk/v1/transport/kmb/route/',
@@ -562,7 +594,7 @@ function nearestDistrict(pos) {
 }
 
 /* ===== state ===== */
-const DEFAULT_PANEL_ORDER=['hourly','bus','leave','weather','news'];
+const DEFAULT_PANEL_ORDER=['hourly','bus','leave','weather','news','test'];
 const OLD_PANEL_ORDER=['bus','leave','weather','hourly','news'];
 const state = {
   route:'1', bound:'O', serviceType:'1',
@@ -572,7 +604,7 @@ const state = {
   userPos:null, walkMin:5, walkPresets:[0,5,10,15],
   favRoutes:[], favStops:[], recentRoutes:[], scenes:[], activeScene:null,
   theme:'auto', simpleMode:false, weather:null, hourly:null, weatherLoc:'auto', hourlyStep:3,
-  panelOrder:DEFAULT_PANEL_ORDER.slice(), newsVisible:false, news:null,
+  panelOrder:DEFAULT_PANEL_ORDER.slice(), newsVisible:false, news:null, testDue:0, testMode:'',
   routeNews:{}, routeNewsOpen:false,
   alertOn:false, alertMax:0, alertCount:0, audioCtx:null, alertAudio:null, alertPool:[], alertIndex:0, audioUnlocked:false, dueSince:0, alertSuppressedTarget:null, wakeLock:null, wakeLockWanted:true, notifyEnabled:false, leaveNotifiedTarget:null, lastLeaveTarget:null, leavePendingTarget:null, skipAlertTarget:null,
   bgAudioOn:false, bgAudioEl:null, bgAudioURI:'', bgAlertTimer:null, bgAuto:false, bgAutoStarted:false, bgMetaKey:'', bgMetaIcon:'', tabId:(Math.random().toString(36).slice(2)+Date.now().toString(36)), arrivalPhase:false, arrivalPhaseTarget:null,
@@ -584,7 +616,7 @@ function saveCurrent() { writeJSON(KEYS.current,{route:state.route,bound:state.b
 function routeKey() { return `${state.route}|${state.bound}|${state.serviceType}`; }
 
 /* ===== prefs / migration ===== */
-const PANEL_IDS=['bus','leave','weather','hourly','news'];
+const PANEL_IDS=['bus','leave','weather','hourly','news','test'];
 function normalizePanelOrder(order) {
   const base=Array.isArray(order)?order.filter(id=>PANEL_IDS.includes(id)):DEFAULT_PANEL_ORDER.slice();
   if (!base.includes('leave')) { const i=base.indexOf('bus'); base.splice(i>=0?i+1:0,0,'leave'); }
@@ -614,7 +646,7 @@ function movePanel(id,dir) {
   if (j<0||j>=order.length) return;
   [order[i],order[j]]=[order[j],order[i]];
   applyPanelOrder(order,true);
-  const name=id==='bus'?'巴士到站':id==='leave'?'出門通知':id==='weather'?'香港天氣':id==='hourly'?'未來24小時下雨機會/氣溫':'最新消息';
+  const name=id==='bus'?'巴士到站':id==='leave'?'出門通知':id==='weather'?'香港天氣':id==='hourly'?'未來24小時下雨機會/氣溫':id==='test'?'背景通知測試':'最新消息';
   toast(`${name}已${dir==='up'?'上移':'下移'}`);
 }
 function purgeLegacyPrefs() {
@@ -762,6 +794,60 @@ async function sendLeaveNotification(title, body) {
   } catch {}
   try { new Notification(title,{body,icon:$('#favicon')?.href,tag:'hkbus-leave',renotify:true}); } catch {}
 }
+function isStandalone(){ return navigator.standalone===true || (window.matchMedia&&matchMedia('(display-mode: standalone)').matches); }
+function renderTestStatus() {
+  const el=$('#testStatus'); if(!el) return;
+  const sw=('serviceWorker' in navigator)?'就緒':'不支援';
+  const push=('PushManager' in window)?'可用':'不支援';
+  const perm=('Notification' in window)?Notification.permission:'不支援';
+  const mode=isStandalone()?'主畫面 App':'Safari 分頁';
+  el.innerHTML=`<span><b>模式</b> ${mode}</span><span><b>Service Worker</b> ${sw}</span><span><b>PushManager</b> ${push}</span><span><b>通知</b> ${perm}</span>`;
+}
+function testLog(msg) {
+  const el=$('#testLog'); if(!el) return;
+  const line=`${timeWithSec(Date.now())} ${msg}`;
+  el.textContent=el.textContent==='尚未測試。'?line:el.textContent.split('\n').concat(line).slice(-4).join('\n');
+  el.scrollTop=el.scrollHeight;
+}
+async function showTestNotification(title,body) {
+  if (!('Notification' in window)) { testLog('此瀏覽器不支援通知'); return; }
+  let perm=Notification.permission;
+  if (perm==='default') { try { perm=await Notification.requestPermission(); } catch {} }
+  if (perm!=='granted') { testLog(`通知未授權（${perm}）`); renderTestStatus(); return; }
+  try {
+    let reg=null;
+    if ('serviceWorker' in navigator) reg=await navigator.serviceWorker.getRegistration()||await navigator.serviceWorker.register('./sw.js').catch(()=>null);
+    const icon=$('#favicon')?.href;
+    const opts={body,icon,tag:'hkbus-test',renotify:true,data:{url:location.href}};
+    if (reg?.showNotification) await reg.showNotification(title,opts);
+    else new Notification(title,opts);
+    testLog('系統通知已顯示（本機模擬，非 Web Push 送達）');
+  } catch(e) { testLog(`通知顯示失敗：${e?.message||e}`); }
+  renderTestStatus();
+}
+function startTest(mode) {
+  const sel=$('#testDelay'), secs=Number(sel?.value||1200), ms=secs*1000;
+  state.testDue=Date.now()+ms; state.testMode=mode;
+  if (mode==='bg') { startBgAudio(true,true); unlockAudio(); }
+  const label=$('#testMode');
+  if (label) label.textContent=mode==='bg'?'背景計時':secs>=60?`前景 ${secs/60} 分鐘`:`前景 ${secs} 秒`;
+  testLog(`${mode==='bg'?'背景':'前景'}測試開始 · ${timeWithSec(state.testDue)} 觸發${mode==='bg'?' · 動態島已開':''}`);
+  tickTest();
+}
+function tickTest() {
+  const countdown=$('#testCountdown');
+  if (!state.testDue) { if(countdown) countdown.textContent='--:--'; return; }
+  const remain=state.testDue-Date.now();
+  if (countdown) countdown.textContent=fmtCountdown(Math.max(0,remain));
+  if (remain>0) return;
+  const mode=state.testMode; state.testDue=0; state.testMode='';
+  if (mode==='bg') { if(!state.bgAudioOn) startBgAudio(true,true); playAlertAudio(); }
+  else { unlockAudio(); playTestSound(); }
+  buzz();
+  showTestNotification(`${mode==='bg'?'背景':'前景'}計時測試`,`時間到 · ${timeWithSec(Date.now())} 觸發`);
+  testLog(`${mode==='bg'?'背景音訊':'前景音效'}已觸發 · 已嘗試發出系統通知`);
+  const label=$('#testMode'); if (label) label.textContent='已完成';
+}
 async function toggleNotify() {
   // 借呢個真實觸控手勢啟動背景音訊，iOS 先會允許離開頁面後保留動態島入口
   if (startBgAudio(true,true)) { state.bgAuto=true; writeJSON(KEYS.bgAuto,true); state.bgAutoStarted=false; }
@@ -849,7 +935,8 @@ const isFavStop=(id)=>state.favStops.includes(id);
 async function bootstrap() {
   $('#versionTag').textContent='v'+VERSION;
   installIcons(); purgeLegacyPrefs(); loadPrefs(); applyTheme(state.theme); applySimpleMode(); applyPanelOrder(state.panelOrder); checkA2HS();
-  bindEvents(); updateDateLabels(); renderScenes(); renderBus(); renderWalkPresets(); renderLeave(); renderUtilityButtons(); renderNews();
+  bindEvents(); updateDateLabels(); renderScenes(); renderBus(); renderWalkPresets(); renderLeave(); renderUtilityButtons(); renderNews(); renderTestStatus();
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(()=>{});
   if (state.wakeLockWanted) requestWakeLock(true);
   await Promise.allSettled([loadRouteList(),loadStopMap(),loadWeather()]);
   ensureValidRoute(); renderBus(); loadRouteNews();
@@ -1859,7 +1946,7 @@ function toast(msg) {
   const el=$('#toast'); el.textContent=msg; el.classList.add('show');
   clearTimeout(toastTimer); toastTimer=setTimeout(()=>el.classList.remove('show'),2600);
 }
-function tick() { tickEtas(); tickLeave(); }
+function tick() { tickEtas(); tickLeave(); tickTest(); }
 /* ===== events ===== */
 function bindEvents() {
   $('#simpleBtn').addEventListener('click',toggleSimpleMode);
@@ -1891,6 +1978,14 @@ function bindEvents() {
     help.hidden=!help.hidden;
     btn.setAttribute('aria-expanded',String(!help.hidden));
   });
+  $('#testHelpBtn').addEventListener('click',()=>{
+    const help=$('#testHelp'), btn=$('#testHelpBtn');
+    help.hidden=!help.hidden;
+    btn.setAttribute('aria-expanded',String(!help.hidden));
+  });
+  $('#testFgBtn').addEventListener('click',()=>startTest('fg'));
+  $('#testBgBtn').addEventListener('click',()=>startTest('bg'));
+  $('#testPushBtn').addEventListener('click',()=>showTestNotification('背景通知測試','本機 showNotification 測試（非 Web Push）'));
   $('#bgAudioBtn').addEventListener('click',toggleBgAudio);
   $('#islandBtn').addEventListener('click',toggleBgAudio);
   document.addEventListener('visibilitychange',()=>{
