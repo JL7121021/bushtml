@@ -15,7 +15,7 @@
 <meta name="color-scheme" content="light dark">
 <link rel="manifest" id="manifestLink">
 <link rel="apple-touch-icon" id="appleIcon">
-<link rel="icon" id="favicon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%232b5fc4'/%3E%3Ctext x='32' y='43' font-size='30' font-family='Arial' font-weight='800' fill='white' text-anchor='middle'%3EB%3C/text%3E%3C/svg%3E">
+<link rel="icon" id="favicon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23f5b301'/%3E%3Ctext x='32' y='43' font-size='30' font-family='Arial' font-weight='800' fill='%233d2b00' text-anchor='middle'%3EB%3C/text%3E%3C/svg%3E">
 <style>
 /* ============ Neumorphism / iPhone first ============ */
 :root {
@@ -462,7 +462,7 @@ button,a,input,label,[role="button"]{touch-action:manipulation}
 <noscript><p style="text-align:center;padding:24px">請開啟 JavaScript 以查看實時班次及天氣。</p></noscript>
 <script>
 'use strict';
-const VERSION='1.0.33';
+const VERSION='1.0.34';
 /* ===== config ===== */
 const API = {
   routes: 'https://data.etabus.gov.hk/v1/transport/kmb/route/',
@@ -654,16 +654,16 @@ function ensureValidRoute() {
 
 /* ===== icons / theme / a2hs ===== */
 function installIcons() {
-  const svg="<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'><rect width='512' height='512' rx='112' fill='#2b5fc4'/><rect x='118' y='92' width='276' height='320' rx='58' fill='#fff'/><rect x='146' y='126' width='220' height='188' rx='30' fill='#3b6fe0'/><circle cx='180' cy='352' r='30' fill='#1b2230'/><circle cx='332' cy='352' r='30' fill='#1b2230'/><path d='M168 214h176' stroke='#fff' stroke-width='18' stroke-linecap='round'/></svg>";
+  const svg="<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'><rect width='512' height='512' rx='112' fill='#f5b301'/><rect x='118' y='92' width='276' height='320' rx='58' fill='#fff'/><rect x='146' y='126' width='220' height='188' rx='30' fill='#a86a00'/><circle cx='180' cy='352' r='30' fill='#3d2b00'/><circle cx='332' cy='352' r='30' fill='#3d2b00'/><path d='M168 214h176' stroke='#fff' stroke-width='18' stroke-linecap='round'/></svg>";
   const uri='data:image/svg+xml,'+encodeURIComponent(svg);
   $('#favicon').href=uri;
   const manifest={name:'巴士到站 · 香港天氣 · 出門口倒數',short_name:'巴士 · HK',start_url:'.',scope:'.',display:'standalone',orientation:'portrait',background_color:'#e9eef5',theme_color:'#e9eef5',description:'九巴／龍運到站、天氣同出門口倒數。',icons:[{src:uri,sizes:'any',type:'image/svg+xml',purpose:'any maskable'}]};
   $('#manifestLink').href='data:application/manifest+json,'+encodeURIComponent(JSON.stringify(manifest));
   try {
     const c=document.createElement('canvas'); c.width=c.height=180; const g=c.getContext('2d');
-    const grad=g.createLinearGradient(0,0,180,180); grad.addColorStop(0,'#4b7fe8'); grad.addColorStop(1,'#1f4b9c'); g.fillStyle=grad;
+    const grad=g.createLinearGradient(0,0,180,180); grad.addColorStop(0,'#ffd24a'); grad.addColorStop(1,'#e08a00'); g.fillStyle=grad;
     g.beginPath(); if(g.roundRect) g.roundRect(0,0,180,180,40); else g.rect(0,0,180,180); g.fill();
-    g.fillStyle='#fff'; g.font='800 70px -apple-system,Arial,sans-serif'; g.textAlign='center'; g.textBaseline='middle'; g.fillText('BUS',90,94);
+    g.fillStyle='#3d2b00'; g.font='800 70px -apple-system,Arial,sans-serif'; g.textAlign='center'; g.textBaseline='middle'; g.fillText('BUS',90,94);
     $('#appleIcon').href=c.toDataURL('image/png');
   } catch {}
 }
