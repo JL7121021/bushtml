@@ -107,14 +107,18 @@ body.simple-mode .scene.add,body.simple-mode .alert-config,body.simple-mode .ser
 .drag-handle .ico{width:14px;height:14px}
 .card.dragging{position:relative;z-index:3;opacity:.9;box-shadow:0 18px 38px rgba(0,0,0,.24)}
 body.dragging-card *{user-select:none;-webkit-user-select:none}
+.stack > .card{position:relative}
+.card.drop-before::before,.card.drop-after::after{content:'';position:absolute;left:10px;right:10px;height:4px;border-radius:4px;background:#f5b301;z-index:4}
+.card.drop-before::before{top:-5px}
+.card.drop-after::after{bottom:-5px}
 
 /* scenes */
-.scenes{display:flex;gap:6px;overflow-x:auto;margin:-2px 0 6px;padding:2px 0 3px;scrollbar-width:none}
+.scenes{display:flex;gap:6px;overflow-x:auto;margin:8px 0 0;padding:2px 0 3px;scrollbar-width:none}
 .scenes::-webkit-scrollbar{display:none}
 .scene{flex:0 0 auto;display:inline-flex;align-items:center;gap:5px;border:0;border-radius:999px;padding:5px 10px;background:var(--surface);box-shadow:var(--out-sm);font-size:10.5px;font-weight:650;white-space:nowrap}
 .scene.active{box-shadow:var(--in-sm);color:var(--accent)}
 .scene .del{font-size:11px;color:var(--ink3);padding:0 1px}
-.scene.add{color:var(--ink2);margin-top:8px}
+.scene.add{color:var(--ink2);margin-top:6px}
 
 /* bus */
 .route-badge{min-width:47px;height:47px;flex:none;padding:0 8px;border:0;border-radius:15px;color:#241600;font-size:15px;font-weight:800;
@@ -156,6 +160,7 @@ body.dragging-card *{user-select:none;-webkit-user-select:none}
 .ride-panel.notify-on .tag{background:rgba(36,22,0,.12)}
 .ride-main{min-width:0;flex:1;display:flex;flex-direction:column;gap:5px}
 .ride-line{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}
+.ride-when{display:inline-flex;align-items:center;gap:3px;white-space:nowrap}
 .ride-state{font-size:11px;font-weight:650;color:var(--ink2);white-space:nowrap;align-self:center}
 .leave-card .ride-state{background:none;box-shadow:none;padding:0}
 .ride-count{font-size:32px;font-weight:750;line-height:1;color:var(--accent);font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -184,13 +189,17 @@ button,a,input,label,[role="button"]{touch-action:manipulation}
 .leave-bar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-top:6px;padding-top:6px;border-top:1px solid var(--line)}
 .notify-toggle{border:0;border-radius:999px;padding:7px 11px;white-space:nowrap;background:var(--surface);box-shadow:var(--out-sm);color:var(--amber);font-size:11.5px;font-weight:800}
 .card-head .notify-toggle{padding:5px 9px;font-size:10.5px}
-.notify-toggle[aria-pressed="true"]{box-shadow:0 4px 10px rgba(168,106,0,.2);background:#f5b301;color:#241600}
+.notify-toggle[aria-pressed="true"]{box-shadow:0 4px 10px rgba(0,0,0,.28);background:#241600;color:#f5b301}
 .stop-alert-btn{width:100%;margin-top:8px;padding:13px;border:0;border-radius:13px;background:var(--surface);box-shadow:inset 0 0 0 2px var(--stop-red),var(--out-sm);color:var(--stop-red);font-size:15px;font-weight:800}
 .stop-alert-btn:active{box-shadow:inset 0 0 0 2px var(--stop-red),var(--in-sm)}
 .stop-alert-btn[disabled]{opacity:.55;box-shadow:var(--in-sm);color:var(--ink3)}
 .island-toggle{border:0;border-radius:999px;padding:6px 10px;white-space:nowrap;background:var(--surface);box-shadow:var(--out-xs);color:var(--ink2);font-size:10.5px;font-weight:700}
 .island-toggle[aria-pressed="true"]{box-shadow:0 4px 10px rgba(168,106,0,.2);background:#f5b301;color:#241600}
-.island-toggle.wide{width:100%;padding:9px;font-size:11.5px}
+.settings-row{display:flex;align-items:center;gap:12px;padding:10px 2px;border-bottom:1px solid var(--line)}
+.settings-row:last-child{border-bottom:0}
+.settings-copy{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.settings-copy strong{font-size:13px;color:var(--ink)}
+.settings-copy small{font-size:10.5px;line-height:1.5;color:var(--ink3)}
 .leave-walk{display:flex;align-items:center;gap:8px;font-size:11.5px;color:var(--ink2)}
 .stepper{display:inline-flex;align-items:center;gap:5px;padding:4px;border-radius:12px;background:var(--surface);box-shadow:var(--in-sm);font-variant-numeric:tabular-nums}
 .stepper button{width:25px;height:25px;border:0;border-radius:9px;background:var(--surface);box-shadow:var(--out-xs);font-size:15px;display:grid;place-items:center}
@@ -343,6 +352,7 @@ button,a,input,label,[role="button"]{touch-action:manipulation}
       <span class="hero-date" id="heroDate">—</span>
       <button class="theme-btn" id="simpleBtn" type="button" aria-label="切換簡單模式" title="簡單模式" aria-pressed="false">⚒</button>
       <button class="theme-btn" id="themeBtn" type="button" aria-label="切換主題" title="切換主題">◐</button>
+      <button class="theme-btn" id="settingsBtn" type="button" aria-label="設定" title="設定">⋮</button>
     </div>
     <div class="a2hs" id="a2hsTip" hidden>
       <span>📲 <b>加入主畫面</b>：Safari 分享 → 加入主畫面</span>
@@ -352,18 +362,17 @@ button,a,input,label,[role="button"]{touch-action:manipulation}
 
   <main class="stack">
     <section class="card bus" id="panelBus" data-panel="bus" aria-labelledby="busTitle">
-      <div class="scenes" id="sceneBar" aria-label="場景快切"></div>
       <div class="card-head">
         <button class="route-badge" id="routeBtn" type="button" aria-haspopup="dialog" aria-label="選擇路線">1</button>
         <div class="route-title">
           <h1 id="busTitle">載入路線中…</h1>
           <p id="busSub"></p>
         </div>
-        <button class="info-btn" id="busHelpBtn" type="button" aria-expanded="false" aria-controls="busHelp" aria-label="班次說明" title="班次說明">i</button>
         <button class="icon-btn" id="refreshBtn" type="button" aria-label="重新整理班次">
           <svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.34 6.34M20 4v7h-7" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg>
         </button>
         <a class="icon-btn app-open" id="busAppLink" href="https://search.kmb.hk/KMBWebSite?action=routesearch&amp;lang=zh-hk&amp;route=1" target="_blank" rel="noopener" aria-label="開啟九巴官方路線頁" title="開啟九巴官方路線頁">↗</a>
+        <button class="info-btn" id="busHelpBtn" type="button" aria-expanded="false" aria-controls="busHelp" aria-label="班次說明" title="班次說明">i</button>
         <button class="drag-handle" type="button" data-drag-panel="bus" aria-label="拖動排序巴士到站" title="拖動排序"><svg class="ico" aria-hidden="true"><use href="#i-grip"></use></svg></button>
       </div>
       <div class="service-tabs" id="serviceTabs" hidden></div>
@@ -384,6 +393,7 @@ button,a,input,label,[role="button"]{touch-action:manipulation}
       </div>
       <div id="etaArea" class="eta-area" aria-live="off"></div>
       <div class="eta-foot"><span id="etaUpdated">—</span><span class="auto-tag"><i></i>自動更新</span></div>
+      <div class="scenes" id="sceneBar" aria-label="場景快切"></div>
       <button class="scene add" id="addSceneBtn" type="button">＋ 儲存現況</button>
     </section>
 
@@ -391,11 +401,11 @@ button,a,input,label,[role="button"]{touch-action:manipulation}
       <div class="card-head">
         <div class="head-ico" aria-hidden="true">🚪</div>
         <h2 id="leaveTitle">出門通知</h2>
-        <button class="info-btn" id="leaveHelpBtn" type="button" aria-expanded="false" aria-controls="leaveHelp" aria-label="出門通知使用說明" title="使用說明">i</button>
         <button class="notify-toggle" id="notifyBtn" type="button" aria-pressed="false">出門通知：關</button>
+        <button class="info-btn" id="leaveHelpBtn" type="button" aria-expanded="false" aria-controls="leaveHelp" aria-label="出門通知使用說明" title="使用說明">i</button>
         <button class="drag-handle" type="button" data-drag-panel="leave" aria-label="拖動排序出門通知" title="拖動排序"><svg class="ico" aria-hidden="true"><use href="#i-grip"></use></svg></button>
       </div>
-      <div class="leave-help" id="leaveHelp" hidden>先喺巴士卡揀一班車（黃底深棕），再按右上角「出門通知」開關；黃色 MM:SS 倒數到 00:00 就會提示出門；系統通知會同音效、震動一齊持續發出，直到按下方的紅色「停止通知」（需通知權限）。動態島開啟時提示音會經背景音訊播，鎖屏／背景仍會響。若已過通知時間，會直接顯示到站時間，唔再響提示。</div>
+      <div class="leave-help" id="leaveHelp" hidden>先喺巴士卡揀一班車（黃底深棕），再按右上角「出門通知」開關；黃色 MM:SS 倒數到 00:00 就會提示出門；系統通知會同音效、震動一齊持續發出，直到按下方的紅色「停止通知」（需通知權限）。動態島（右上角 ⋮ 設定）開啟時提示音會經背景音訊播，鎖屏／背景仍會響。若已過通知時間，會直接顯示到站時間，唔再響提示。</div>
       <div id="leaveArea" class="ride-area" aria-live="off"></div>
       <div class="leave-bar">
         <div class="leave-walk" id="leaveWalk">
@@ -408,7 +418,6 @@ button,a,input,label,[role="button"]{touch-action:manipulation}
         </div>
         <button class="island-toggle" id="soundBtn" type="button" aria-pressed="true" aria-label="關閉出門提示音" title="出門提示音">🔊 開</button>
       </div>
-      <button class="island-toggle wide" id="islandBtn" type="button" aria-pressed="false" aria-label="開啟動態島" title="鎖屏／背景仍響提示音">🏝️ 動態島：關</button>
       <button class="stop-alert-btn" id="alertStopBtn" type="button" hidden aria-pressed="false">🔇 停止通知</button>
       <div class="alert-config">
         <label>提示次數
@@ -511,6 +520,16 @@ button,a,input,label,[role="button"]{touch-action:manipulation}
     <div class="stop-list" id="routeList" role="listbox" aria-label="巴士路線"></div>
   </div>
 </section>
+<section class="sheet" id="settingsSheet" role="dialog" aria-modal="true" aria-labelledby="settingsTitle" hidden>
+  <div class="grab" aria-hidden="true"></div>
+  <div class="sheet-head"><h2 id="settingsTitle">設定</h2><button class="close-btn" type="button" data-close-sheet aria-label="關閉">✕</button></div>
+  <div class="sheet-body">
+    <div class="settings-row">
+      <div class="settings-copy"><strong>動態島</strong><small>讓提示音在鎖屏／背景仍會響；不需每日切換，費電時可關閉</small></div>
+      <button class="island-toggle" id="islandBtn" type="button" aria-pressed="false" aria-label="開啟動態島">🏝️ 動態島：關</button>
+    </div>
+  </div>
+</section>
 <section class="sheet" id="stopSheet" role="dialog" aria-modal="true" aria-labelledby="stopSheetTitle" hidden>
   <div class="grab" aria-hidden="true"></div>
   <div class="sheet-head"><h2 id="stopSheetTitle">選擇車站</h2><button class="close-btn" type="button" data-close-sheet aria-label="關閉">✕</button></div>
@@ -546,7 +565,7 @@ button,a,input,label,[role="button"]{touch-action:manipulation}
 <noscript><p style="text-align:center;padding:24px">請開啟 JavaScript 以查看實時班次及天氣。</p></noscript>
 <script>
 'use strict';
-const VERSION='1.0.57';
+const VERSION='1.0.58';
 /* ===== config ===== */
 const API = {
   routes: 'https://data.etabus.gov.hk/v1/transport/kmb/route/',
@@ -672,8 +691,28 @@ function initCardDrag() {
   const stack=$('.stack'); if (!stack || stack.dataset.dragReady) return;
   stack.dataset.dragReady='1';
   let drag=null;
+  const clearMarks=()=>{ $$('.stack > .card').forEach(c=>c.classList.remove('drop-before','drop-after')); };
+  const targetAt=(center)=>{
+    const order=state.panelOrder.slice(), from=order.indexOf(drag.id);
+    if(from>=0) order.splice(from,1);
+    let to=order.length;
+    for(let i=0;i<order.length;i++){
+      const el=document.querySelector(`[data-panel="${order[i]}"]`); if(!el) continue;
+      const box=el.getBoundingClientRect();
+      if(center<box.top+box.height/2){ to=i; break; }
+    }
+    return {order,to};
+  };
+  const markAt=(center)=>{
+    clearMarks();
+    const {order,to}=targetAt(center);
+    const id=to<order.length?order[to]:order[order.length-1];
+    const el=id?document.querySelector(`[data-panel="${id}"]`):null;
+    if(el) el.classList.add(to<order.length?'drop-before':'drop-after');
+  };
   const cleanup=()=>{
     if (!drag) return;
+    clearMarks();
     drag.card.style.transform=''; drag.card.classList.remove('dragging');
     document.body.classList.remove('dragging-card');
     try { drag.handle.releasePointerCapture(drag.pointerId); } catch {}
@@ -692,23 +731,17 @@ function initCardDrag() {
     const dy=e.clientY-drag.startY;
     if(Math.abs(dy)>4) drag.moved=true;
     drag.card.style.transform=`translateY(${dy}px)`;
+    if(drag.moved){ const r=drag.card.getBoundingClientRect(); markAt(r.top+r.height/2); }
   });
   const finish=(e)=>{
     if(!drag || e.pointerId!==drag.pointerId) return;
     const moved=drag.moved, id=drag.id;
     const r=drag.card.getBoundingClientRect(), center=r.top+r.height/2;
+    const {order,to}=targetAt(center);
     cleanup();
     if(!moved) return;
-    const order=state.panelOrder.slice(), from=order.indexOf(id); if(from<0) return;
-    order.splice(from,1);
-    let to=order.length;
-    for(let i=0;i<order.length;i++){
-      const el=document.querySelector(`[data-panel="${order[i]}"]`); if(!el) continue;
-      const box=el.getBoundingClientRect();
-      if(center<box.top+box.height/2){ to=i; break; }
-    }
     order.splice(to,0,id);
-    applyPanelOrder(order,true);
+    if(JSON.stringify(order)!==JSON.stringify(state.panelOrder)) applyPanelOrder(order,true);
     toast('卡片順序已保存');
   };
   stack.addEventListener('pointerup',finish);
@@ -1457,7 +1490,7 @@ function renderEta() {
   const rows=(state.etas.length)
     ? `<div class="ride-rows" role="group" aria-label="所有班次">${state.etas.map((e,i)=>`<div class="ride-row${i===state.selectedBus?' selected':''}" role="button" tabindex="0" data-eta-pick="${i}" aria-pressed="${i===state.selectedBus}"><span class="m" data-eta-row="${e.t}">--</span><span class="mu">分鐘</span><span class="t">(${timeOf(e.t)})</span>${busTagHTML(e,i)}</div>`).join('')}</div>`
     : '';
-  $('#leaveArea').innerHTML=`<div class="ride-panel" id="ridePanel"><div class="ride-main"><div class="ride-line"><strong class="ride-count" id="leaveCountdown">--:--</strong><span class="ride-state" id="leaveState">後出門：</span><span class="ride-clock" id="leaveClock">—</span><span class="ride-tags" id="leaveTags">${tags}</span></div><span class="ride-note" id="leaveSub">—</span></div></div><span class="sr-only" id="leaveA11y" aria-live="polite"></span>`;
+  $('#leaveArea').innerHTML=`<div class="ride-panel" id="ridePanel"><div class="ride-main"><div class="ride-line"><strong class="ride-count" id="leaveCountdown">--:--</strong><span class="ride-when"><span class="ride-state" id="leaveState">後出門：</span><span class="ride-clock" id="leaveClock">—</span></span><span class="ride-tags" id="leaveTags">${tags}</span></div><span class="ride-note" id="leaveSub">—</span></div></div><span class="sr-only" id="leaveA11y" aria-live="polite"></span>`;
   $('#etaArea').innerHTML=`${etaStatusHTML()}${rows}`;
   $('#etaUpdated').textContent=state.etaFetchedAt
     ? (state.etaError?`上次更新 ${timeWithSec(state.etaFetchedAt)}`:`更新於 ${timeWithSec(state.etaFetchedAt)}`)
@@ -2179,6 +2212,7 @@ function bindEvents() {
   $('#testStopBtn').addEventListener('click',()=>{ stopTestAlert(); const label=$('#testMode'); if(label&&label.textContent.includes('提示中')) label.textContent='已停止'; });
   $('#alertStopBtn').addEventListener('click',()=>{ stopLeaveAlert(); stopTestAlert(); });
   $('#islandBtn').addEventListener('click',toggleBgAudio);
+  $('#settingsBtn').addEventListener('click',()=>openSheet($('#settingsSheet')));
   $('#soundBtn').addEventListener('click',toggleSound);
   $('#updateBtn').addEventListener('click',forceUpdate);
   document.addEventListener('visibilitychange',()=>{
