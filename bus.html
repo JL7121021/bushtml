@@ -86,7 +86,7 @@ body.simple-mode .scene.add,body.simple-mode .panel-moves,body.simple-mode .aler
 .head-ico{width:26px;height:26px;border-radius:9px;flex:none;display:grid;place-items:center;font-size:13px;background:var(--surface);box-shadow:var(--out-xs)}
 .info-btn{width:20px;height:20px;flex:none;border:0;border-radius:50%;background:var(--surface);box-shadow:var(--out-xs);color:var(--ink3);font-size:11px;font-weight:800;line-height:1;display:grid;place-items:center}
 .info-btn[aria-expanded="true"]{box-shadow:var(--in-sm);color:var(--accent)}
-.leave-help{margin:-2px 0 6px;padding:7px 9px;border-radius:11px;background:var(--surface);box-shadow:var(--in-sm);color:var(--ink2);font-size:10.5px;line-height:1.5}
+.bus-help,.leave-help{margin:-2px 0 6px;padding:7px 9px;border-radius:11px;background:var(--surface);box-shadow:var(--in-sm);color:var(--ink2);font-size:10.5px;line-height:1.5}
 .wx-ico{color:#f5a623}.head-note{margin-left:auto;font-size:11px;color:var(--ink3);font-variant-numeric:tabular-nums}
 .wx-hourly-card .card-head h2{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .panel-moves{display:inline-flex;gap:6px;margin-left:2px;flex:none}
@@ -158,7 +158,7 @@ body.simple-mode .scene.add,body.simple-mode .panel-moves,body.simple-mode .aler
 button,a,input,label,[role="button"]{touch-action:manipulation}
 .ride-rows{margin-top:6px}.ride-row{display:flex;align-items:center;gap:6px;padding:5px 8px;font-size:11.5px;border-bottom:1px solid var(--line);border-radius:9px;flex-wrap:wrap}
 .ride-row:last-child{border-bottom:0}.ride-row .t{color:var(--ink3);font-variant-numeric:tabular-nums}
-.ride-row.selected{background:var(--surface);box-shadow:var(--in-sm)}.ride-row.selected .m{color:var(--amber)}.ride-row.selected .t{color:var(--accent)}
+.ride-row.selected{background:#f5b301;color:#241600;box-shadow:0 6px 14px rgba(168,106,0,.22)}.ride-row.selected .m,.ride-row.selected .mu,.ride-row.selected .t,.ride-row.selected .tag{color:#241600}.ride-row.selected .tag{background:rgba(36,22,0,.12)}
 .ride-row .m{color:var(--amber);font-size:15px;font-weight:800;font-variant-numeric:tabular-nums}.ride-row .mu{font-size:10px;font-weight:500;color:var(--ink3)}
 .alert-bar{display:flex;align-items:center;gap:10px;margin-top:12px;padding:12px 14px;border-radius:14px;background:var(--surface);box-shadow:var(--in-sm),inset 3px 0 0 var(--danger);color:var(--amber);font-size:13px;font-weight:700}
 .alert-bar button{margin-left:auto;flex:none;border:0;border-radius:999px;padding:12px 22px;min-height:44px;background:var(--surface);box-shadow:var(--out-sm);color:var(--danger);font-size:14px;font-weight:800;white-space:nowrap}
@@ -201,13 +201,14 @@ button,a,input,label,[role="button"]{touch-action:manipulation}
 .wx-cur{font-size:28px;font-weight:700;font-variant-numeric:tabular-nums}.wx-cur sup{font-size:10px;color:var(--ink2);margin-left:2px;vertical-align:10px}
 .wx-range{font-size:22px;font-weight:750;letter-spacing:-.02em;font-variant-numeric:tabular-nums;margin-bottom:3px}
 .wx-umbrella{font-size:11px;color:var(--ink2);margin-bottom:6px;min-height:14px}
-.wx-hours-title{display:flex;align-items:center;gap:5px;flex-wrap:wrap;font-size:9.5px;color:var(--ink3);margin:0 0 4px 2px}
-.wx-hours-title a{color:var(--accent);text-decoration:none}
 .hourly-step{display:inline-flex;align-items:center;gap:4px}
 .hourly-step select{border:0;border-radius:999px;padding:4px 8px;background:var(--surface);box-shadow:var(--out-xs);color:var(--accent);font-size:10px;font-weight:700;-webkit-appearance:none}
-.wx-rain-sources{display:flex;gap:5px;flex-wrap:wrap;margin:0 0 4px 2px}
-.rain-src{font-size:9px;color:var(--ink3);padding:2px 6px;border-radius:999px;background:var(--surface);box-shadow:var(--out-xs)}
-.rain-src b{color:var(--accent)}.rain-src em{font-style:normal;color:var(--amber);font-weight:800;font-variant-numeric:tabular-nums}
+.wx-rain-sources{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin:0 0 4px 2px}
+.rain-src{font-size:9px;color:var(--ink3);padding:2px 6px;border-radius:999px;background:var(--surface);box-shadow:var(--out-xs);white-space:nowrap}
+.rain-src a{color:inherit;text-decoration:none}.rain-src b{color:var(--accent)}
+.rain-src em{font-style:normal;color:var(--amber);font-weight:800;font-variant-numeric:tabular-nums}
+.rain-sep{font-size:9px;color:var(--ink3);opacity:.55}
+.rain-step{display:inline-flex;align-items:center;gap:3px;font-size:9px;color:var(--ink3);white-space:nowrap}
 .wx-hours{display:flex;gap:4px;overflow-x:auto;padding:2px 0 3px;margin:0 -2px;scrollbar-width:none}
 .wx-hours::-webkit-scrollbar{display:none}
 .hour{flex:0 0 40px;border-radius:11px;padding:4px 2px;background:var(--surface);box-shadow:var(--out-sm);display:flex;flex-direction:column;align-items:center;gap:1px;text-align:center}
@@ -302,6 +303,7 @@ button,a,input,label,[role="button"]{touch-action:manipulation}
           <button class="panel-move-btn" type="button" data-move-panel="bus" data-dir="up" aria-label="將巴士到站上移">↑</button>
           <button class="panel-move-btn" type="button" data-move-panel="bus" data-dir="down" aria-label="將巴士到站下移">↓</button>
         </div>
+        <button class="info-btn" id="busHelpBtn" type="button" aria-expanded="false" aria-controls="busHelp" aria-label="班次說明" title="班次說明">i</button>
         <button class="icon-btn" id="refreshBtn" type="button" aria-label="重新整理班次">
           <svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.34 6.34M20 4v7h-7" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg>
         </button>
@@ -309,6 +311,7 @@ button,a,input,label,[role="button"]{touch-action:manipulation}
       </div>
       <div class="service-tabs" id="serviceTabs" hidden></div>
       <div class="route-news-list" id="routeNewsList" hidden></div>
+      <div class="bus-help" id="busHelp" hidden>點下面任何一班車即可揀選；黃底深棕嗰班係目前選中，出門通知同動態島會跟住呢班計。</div>
       <div class="segmented" id="dirTabs" role="tablist" aria-label="行車方向" data-active="O">
         <span class="seg-thumb" aria-hidden="true"></span>
         <button type="button" role="tab" data-bound="O" aria-selected="true">往終點</button>
@@ -337,7 +340,7 @@ button,a,input,label,[role="button"]{touch-action:manipulation}
         </div>
         <button class="notify-toggle" id="notifyBtn" type="button" aria-pressed="false">出門通知：關</button>
       </div>
-      <div class="leave-help" id="leaveHelp" hidden>按右上角「出門通知」開關啟動；黃色 MM:SS 倒數到 00:00 就會提示出門。停止提示或再按開關即可關閉。</div>
+      <div class="leave-help" id="leaveHelp" hidden>先喺巴士卡揀一班車（黃底深棕），再按右上角「出門通知」開關；黃色 MM:SS 倒數到 00:00 就會提示出門。停止提示或再按開關即可關閉。</div>
       <div id="leaveArea" class="ride-area" aria-live="off"></div>
       <div class="leave-bar">
         <div class="leave-walk" id="leaveWalk">
@@ -401,8 +404,7 @@ button,a,input,label,[role="button"]{touch-action:manipulation}
           <button class="panel-move-btn" type="button" data-move-panel="hourly" data-dir="down" aria-label="將未來24小時下雨機會/氣溫下移">↓</button>
         </div>
       </div>
-      <div class="wx-rain-sources" aria-label="下雨機會來源"><span class="rain-src"><b>天文台</b> 今日 <em id="hkoRain">--</em></span><span class="rain-src"><b>Open-Meteo</b> 現在 <em id="omRain">--</em></span></div>
-      <div class="wx-hours-title"><span>氣溫 / 下雨機會 · 每</span><label class="hourly-step"><select id="hourlyStep" aria-label="逐小時預報間隔"><option value="1">1</option><option value="2">2</option><option value="3" selected>3</option></select></label><span>小時 · <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo ↗</a></span></div>
+      <div class="wx-rain-sources" aria-label="下雨機會來源與預報間隔"><span class="rain-src"><b>天文台</b> 今日 <em id="hkoRain">--</em></span><span class="rain-sep" aria-hidden="true">|</span><span class="rain-src"><a href="https://open-meteo.com/" target="_blank" rel="noopener"><b>Open-Meteo</b></a> 現在 <em id="omRain">--</em></span><span class="rain-sep" aria-hidden="true">|</span><span class="rain-step">每 <label class="hourly-step"><select id="hourlyStep" aria-label="逐小時預報間隔"><option value="1">1</option><option value="2">2</option><option value="3" selected>3</option></select></label> 小時</span></div>
       <div class="wx-hours" id="wxHours"></div>
     </section>
 
@@ -478,7 +480,7 @@ button,a,input,label,[role="button"]{touch-action:manipulation}
 <noscript><p style="text-align:center;padding:24px">請開啟 JavaScript 以查看實時班次及天氣。</p></noscript>
 <script>
 'use strict';
-const VERSION='1.0.41';
+const VERSION='1.0.42';
 /* ===== config ===== */
 const API = {
   routes: 'https://data.etabus.gov.hk/v1/transport/kmb/route/',
@@ -1824,6 +1826,11 @@ function bindEvents() {
   $('#newsToggle').addEventListener('click',toggleNews);
   $('#wakeBtn').addEventListener('click',toggleWakeLock);
   $('#notifyBtn').addEventListener('click',toggleNotify);
+  $('#busHelpBtn').addEventListener('click',()=>{
+    const help=$('#busHelp'), btn=$('#busHelpBtn');
+    help.hidden=!help.hidden;
+    btn.setAttribute('aria-expanded',String(!help.hidden));
+  });
   $('#leaveHelpBtn').addEventListener('click',()=>{
     const help=$('#leaveHelp'), btn=$('#leaveHelpBtn');
     help.hidden=!help.hidden;
