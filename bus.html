@@ -544,7 +544,7 @@ button,a,input,label,[role="button"]{touch-action:manipulation}
 <noscript><p style="text-align:center;padding:24px">請開啟 JavaScript 以查看實時班次及天氣。</p></noscript>
 <script>
 'use strict';
-const VERSION='1.0.55';
+const VERSION='1.0.56';
 /* ===== config ===== */
 const API = {
   routes: 'https://data.etabus.gov.hk/v1/transport/kmb/route/',
@@ -830,11 +830,10 @@ function renderUtilityButtons() {
   if (islandBtn) { islandBtn.textContent='🏝️'; islandBtn.setAttribute('aria-pressed',String(mediaOn)); islandBtn.setAttribute('aria-label',mediaOn?'關閉動態島':'開啟動態島'); }
   if (soundBtn) { const on=state.soundOn!==false; soundBtn.textContent=on?'🔊 開':'🔇 關'; soundBtn.setAttribute('aria-pressed',String(on)); soundBtn.setAttribute('aria-label',on?'關閉出門提示音':'開啟出門提示音'); }
   if (stopBtn) {
-    const show=!!state.notifyEnabled||!!state.testAlertInterval;
-    const stopped=!!state.alertStopped&&!!state.notifyEnabled&&!state.testAlertInterval;
-    stopBtn.hidden=!show; stopBtn.disabled=stopped;
-    stopBtn.setAttribute('aria-pressed',String(stopped));
-    stopBtn.textContent=stopped?'🔇 已停止通知 · 關開通知可重啟':(state.testAlertInterval&&!state.notifyEnabled?'🔇 停止測試提示':'🔇 停止通知');
+    const show=!!state.alertOn||!!state.testAlertInterval;
+    stopBtn.hidden=!show; stopBtn.disabled=false;
+    stopBtn.setAttribute('aria-pressed',String(show));
+    stopBtn.textContent=state.testAlertInterval&&!state.alertOn?'🔇 停止測試提示':'🔇 停止通知';
   }
 }
 function toggleSound() {
