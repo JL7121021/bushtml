@@ -115,8 +115,8 @@ body.simple-mode .scene.add,body.simple-mode .panel-moves,body.simple-mode .aler
 .scene.add{color:var(--ink2)}
 
 /* bus */
-.route-badge{min-width:47px;height:47px;flex:none;padding:0 8px;border:0;border-radius:15px;color:#fff;font-size:15px;font-weight:800;
- background:linear-gradient(145deg,#4b7fe8,#2b5fc4 55%,#1f4b9c);box-shadow:0 9px 18px rgba(43,95,196,.28),var(--out-xs)}
+.route-badge{min-width:47px;height:47px;flex:none;padding:0 8px;border:0;border-radius:15px;color:#241600;font-size:15px;font-weight:800;
+ background:#f5b301;box-shadow:0 6px 14px rgba(168,106,0,.22),var(--out-xs)}
 .route-title{min-width:0;flex:1}.route-title h1{font-size:16.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .route-title p{margin:3px 0 0;font-size:11.5px;color:var(--ink3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .icon-btn{width:36px;height:36px;flex:none;border:0;border-radius:50%;background:var(--surface);box-shadow:var(--out-sm);color:var(--ink2);display:grid;place-items:center}
@@ -149,6 +149,9 @@ body.simple-mode .scene.add,body.simple-mode .panel-moves,body.simple-mode .aler
 .eta-area{min-height:64px}
 .ride-panel{border-radius:15px;padding:9px;background:var(--surface);box-shadow:var(--in-sm);display:flex;align-items:center;justify-content:space-between;gap:8px}
 .ride-panel.due{box-shadow:var(--in-sm),inset 0 0 0 1px rgba(59,111,224,.42)}
+.ride-panel.notify-on,.ride-panel.notify-on.due{background:#f5b301;color:#241600;box-shadow:0 6px 14px rgba(168,106,0,.22)}
+.ride-panel.notify-on .ride-count,.ride-panel.notify-on .ride-unit,.ride-panel.notify-on .ride-state,.ride-panel.notify-on .ride-clock,.ride-panel.notify-on .ride-note,.ride-panel.notify-on .ride-tags,.ride-panel.notify-on .tag{color:#241600}
+.ride-panel.notify-on .tag{background:rgba(36,22,0,.12)}
 .ride-main{min-width:0;flex:1;display:flex;flex-direction:column;gap:5px}
 .ride-line{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}
 .ride-state{font-size:11px;font-weight:650;color:var(--ink2);white-space:nowrap;align-self:center}
@@ -180,9 +183,9 @@ button,a,input,label,[role="button"]{touch-action:manipulation}
 .notify-toggle{border:0;border-radius:999px;padding:7px 11px;white-space:nowrap;background:var(--surface);box-shadow:var(--out-sm);color:var(--amber);font-size:11.5px;font-weight:800}
 .card-head .notify-toggle{padding:5px 9px;font-size:10.5px}
 .leave-card .panel-moves{margin-left:auto}
-.notify-toggle[aria-pressed="true"]{box-shadow:var(--in-sm);background:rgba(168,106,0,.12)}
+.notify-toggle[aria-pressed="true"]{box-shadow:0 4px 10px rgba(168,106,0,.2);background:#f5b301;color:#241600}
 .island-toggle{border:0;border-radius:999px;padding:6px 10px;white-space:nowrap;background:var(--surface);box-shadow:var(--out-xs);color:var(--ink2);font-size:10.5px;font-weight:700}
-.island-toggle[aria-pressed="true"]{box-shadow:var(--in-sm);color:var(--accent)}
+.island-toggle[aria-pressed="true"]{box-shadow:0 4px 10px rgba(168,106,0,.2);background:#f5b301;color:#241600}
 .leave-walk{display:flex;align-items:center;gap:8px;font-size:11.5px;color:var(--ink2)}
 .stepper{display:inline-flex;align-items:center;gap:5px;padding:4px;border-radius:12px;background:var(--surface);box-shadow:var(--in-sm);font-variant-numeric:tabular-nums}
 .stepper button{width:25px;height:25px;border:0;border-radius:9px;background:var(--surface);box-shadow:var(--out-xs);font-size:15px;display:grid;place-items:center}
@@ -262,7 +265,8 @@ button,a,input,label,[role="button"]{touch-action:manipulation}
 .loc-btn:disabled{opacity:.6}
 .group-label{font-size:10px;color:var(--ink3);letter-spacing:.06em;margin:12px 2px 4px}
 .pick-item{display:flex;align-items:center;gap:10px;width:100%;padding:10px 8px;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);font-size:14px;text-align:left}
-.pick-item:last-child{border-bottom:0}.pick-item[aria-selected="true"]{color:var(--accent);font-weight:650;border-radius:12px;box-shadow:var(--in-sm);border-bottom-color:transparent}
+.pick-item:last-child{border-bottom:0}.pick-item[aria-selected="true"]{background:#f5b301;color:#241600;font-weight:750;border-radius:12px;box-shadow:0 6px 14px rgba(168,106,0,.22);border-bottom-color:transparent}
+.pick-item[aria-selected="true"] .seq,.pick-item[aria-selected="true"] .rnum,.pick-item[aria-selected="true"] .nm,.pick-item[aria-selected="true"] .ptext,.pick-item[aria-selected="true"] .ptext small,.pick-item[aria-selected="true"] .dist,.pick-item[aria-selected="true"] .tick{color:#241600}
 .pick-item .seq,.pick-item .rnum{min-width:38px;font-size:11px;color:var(--ink3);text-align:right;font-variant-numeric:tabular-nums}
 .pick-item .rnum{font-size:14px;font-weight:800;color:var(--ink)}.pick-item .nm,.pick-item .ptext{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pick-item .ptext small{display:block;font-size:10px;color:var(--ink3);font-weight:400;margin-top:2px}
@@ -362,7 +366,8 @@ button,a,input,label,[role="button"]{touch-action:manipulation}
             <button type="button" id="walkPlus" aria-label="增加一分鐘">＋</button>
           </div>
         </div>
-        <button class="island-toggle" id="islandBtn" type="button" aria-pressed="false" title="用靜音背景音訊保持動態島／鎖屏資訊">動態島：關</button>
+        <button class="island-toggle" id="islandBtn" type="button" aria-pressed="false" aria-label="開啟動態島" title="動態島／背景音訊">🏝️</button>
+        <button class="island-toggle" id="soundBtn" type="button" aria-pressed="true" aria-label="關閉出門提示音" title="出門提示音">🔊 開</button>
       </div>
       <button class="util-btn" id="alertStopBtn" type="button" hidden aria-pressed="false" style="flex:1;min-width:100%;margin-top:6px;padding:13px;font-size:15px;background:var(--accent);color:#241600">🔇 停止提示</button>
       <div class="alert-config">
@@ -515,7 +520,7 @@ button,a,input,label,[role="button"]{touch-action:manipulation}
 <noscript><p style="text-align:center;padding:24px">請開啟 JavaScript 以查看實時班次及天氣。</p></noscript>
 <script>
 'use strict';
-const VERSION='1.0.49';
+const VERSION='1.0.50';
 /* ===== config ===== */
 const API = {
   routes: 'https://data.etabus.gov.hk/v1/transport/kmb/route/',
@@ -530,7 +535,7 @@ const API = {
 const KEYS = {
   current:'hkbus.v2.current', routes:'hkbus.v2.routes', stopMap:'hkbus.v2.stopmap',
   routePrefs:'hkbus.v2.routePrefs', stopByKey:'hkbus.v2.stopByKey',
-  walk:'hkbus.v2.walk', walkPresets:'hkbus.v2.walkPresets', alertRepeat:'hkbus.v2.alertRepeat', bgAuto:'hkbus.v2.bgAuto', simpleMode:'hkbus.v2.simpleMode',
+  walk:'hkbus.v2.walk', walkPresets:'hkbus.v2.walkPresets', alertRepeat:'hkbus.v2.alertRepeat', sound:'hkbus.v2.sound', bgAuto:'hkbus.v2.bgAuto', simpleMode:'hkbus.v2.simpleMode',
   pos:'hkbus.v2.pos', weather:'hkbus.v2.weather', hourly:'hkbus.v2.hourly', weatherLoc:'hkbus.v2.weatherLoc',
   hourlyStep:'hkbus.v2.hourlyStep', routeNews:'hkbus.v2.routeNews', panelOrder:'hkbus.v2.panelOrder',
   theme:'hkbus.v2.theme', a2hs:'hkbus.v2.a2hs',
@@ -609,7 +614,7 @@ const state = {
   theme:'auto', simpleMode:false, weather:null, hourly:null, weatherLoc:'auto', hourlyStep:3,
   panelOrder:DEFAULT_PANEL_ORDER.slice(), newsVisible:false, news:null, testDue:0, testMode:'', testAlertInterval:null,
   routeNews:{}, routeNewsOpen:false,
-  alertOn:false, alertMax:0, alertCount:0, audioCtx:null, alertAudio:null, alertPool:[], alertIndex:0, audioUnlocked:false, dueSince:0, alertSuppressedTarget:null, wakeLock:null, wakeLockWanted:true, notifyEnabled:false, leaveNotifiedTarget:null, lastLeaveTarget:null, leavePendingTarget:null, skipAlertTarget:null,
+  alertOn:false, alertMax:0, alertCount:0, soundOn:true, audioCtx:null, alertAudio:null, alertPool:[], alertIndex:0, audioUnlocked:false, dueSince:0, alertSuppressedTarget:null, wakeLock:null, wakeLockWanted:true, notifyEnabled:false, leaveNotifiedTarget:null, lastLeaveTarget:null, leavePendingTarget:null, skipAlertTarget:null,
   bgAudioOn:false, bgAudioEl:null, bgAudioURI:'', bgAlertTimer:null, bgAuto:false, bgAutoStarted:false, bgMetaKey:'', bgMetaIcon:'', tabId:(Math.random().toString(36).slice(2)+Date.now().toString(36)), arrivalPhase:false, arrivalPhaseTarget:null,
 };
 let etaToken=0, wxToken=0, hourlyToken=0, newsToken=0, routeNewsToken=0, toastTimer=null, alertTimer=null, bgLoopTimer=null;
@@ -675,6 +680,7 @@ function loadPrefs() {
     } else state.walkPresets=presets;
   }
   const ar=Number(readJSON(KEYS.alertRepeat,0)); state.alertMax=[0,3,5,10].includes(ar)?ar:0;
+  state.soundOn=readJSON(KEYS.sound,true)!==false;
   state.pos=readJSON(KEYS.pos,null);
   if (state.pos && Number.isFinite(state.pos.lat) && Number.isFinite(state.pos.lng)) state.userPos=state.pos;
   const wl=readJSON(KEYS.weatherLoc,'auto');
@@ -762,13 +768,20 @@ function toggleSimpleMode() {
   toast(state.simpleMode?'簡單模式：已收起進階控制':'簡單模式：已還原全部控制');
 }
 function renderUtilityButtons() {
-  const wakeBtn=$('#wakeBtn'), notifyBtn=$('#notifyBtn'), bgBtn=$('#bgAudioBtn'), islandBtn=$('#islandBtn'), stopBtn=$('#alertStopBtn');
+  const wakeBtn=$('#wakeBtn'), notifyBtn=$('#notifyBtn'), bgBtn=$('#bgAudioBtn'), islandBtn=$('#islandBtn'), soundBtn=$('#soundBtn'), stopBtn=$('#alertStopBtn');
   if (wakeBtn) { const on=!!state.wakeLockWanted; const extra=(on&&!state.wakeLock)?'（未取得）':''; wakeBtn.textContent='保持螢幕：'+(on?'開':'關')+extra; wakeBtn.setAttribute('aria-pressed',String(on)); }
   if (notifyBtn) { const on=!!state.notifyEnabled; const perm=('Notification' in window)?Notification.permission:'unsupported'; let extra=''; if(on&&perm!=='granted') extra='（'+(perm==='denied'?'已封鎖':'未授權')+'）'; notifyBtn.textContent='出門通知：'+(on?'開':'關')+extra; notifyBtn.setAttribute('aria-pressed',String(on)); }
   const mediaOn=!!state.bgAudioOn;
   if (bgBtn) { bgBtn.textContent='背景音訊：'+(mediaOn?'開':'關'); bgBtn.setAttribute('aria-pressed',String(mediaOn)); }
-  if (islandBtn) { islandBtn.textContent='動態島：'+(mediaOn?'開':'關'); islandBtn.setAttribute('aria-pressed',String(mediaOn)); }
+  if (islandBtn) { islandBtn.textContent='🏝️'; islandBtn.setAttribute('aria-pressed',String(mediaOn)); islandBtn.setAttribute('aria-label',mediaOn?'關閉動態島':'開啟動態島'); }
+  if (soundBtn) { const on=state.soundOn!==false; soundBtn.textContent=on?'🔊 開':'🔇 關'; soundBtn.setAttribute('aria-pressed',String(on)); soundBtn.setAttribute('aria-label',on?'關閉出門提示音':'開啟出門提示音'); }
   if (stopBtn) { const on=state.alertOn||!!state.testAlertInterval; stopBtn.hidden=!on; stopBtn.setAttribute('aria-pressed',String(on)); stopBtn.textContent=state.testAlertInterval&&!state.alertOn?'🔇 停止測試提示':'🔇 停止提示'; }
+}
+function toggleSound() {
+  state.soundOn=state.soundOn===false;
+  writeJSON(KEYS.sound,state.soundOn);
+  renderUtilityButtons(); tickLeave();
+  toast(state.soundOn?'出門提示音已開啟':'出門提示音已關閉');
 }
 async function requestWakeLock(silent=false) {
   if (!('wakeLock' in navigator)) { if(!silent) toast('此瀏覽器不支援保持螢幕'); return false; }
@@ -1394,6 +1407,7 @@ function tickLeave() {
     state.lastLeaveTarget=target;
   } else if (valid && target>now) state.leavePendingTarget=target;
   if (!panel||!count) return;
+  panel.classList.toggle('notify-on', !!state.notifyEnabled);
   let phase='wait', digits='--:--', clock='—', spoken='尚未有班次資料';
   if (!valid) {
     state.dueSince=0; state.skipAlertTarget=null; state.leavePendingTarget=null;
@@ -1418,7 +1432,8 @@ function tickLeave() {
         phase='arrived'; digits='00:00'; clock=`(${timeOf(info.arrival)})`;
         spoken=`已到站 · ${timeOf(info.arrival)}`;
       }
-      const barText=$('#alertBarText'); if (barText) barText.textContent=forceArrival?`🚌 到站 ${timeOf(info.arrival)}`:(armed?'🔔 已出門 · 到站倒數中（聲音／震動／通知）':'🔔 出門提示持續中（聲音／震動／通知）');
+      const alertParts=(state.soundOn===false?'':'聲音／')+'震動／通知';
+      const barText=$('#alertBarText'); if (barText) barText.textContent=forceArrival?`🚌 到站 ${timeOf(info.arrival)}`:(armed?`🔔 已出門 · 到站倒數中（${alertParts}）`:`🔔 出門提示持續中（${alertParts}）`);
       if (state.alertSuppressedTarget!==target && !forceArrival) startLeaveAlert();
     } else {
       state.dueSince=0;
@@ -1567,7 +1582,7 @@ function unlockAudio() {
   });
   state.audioUnlocked=true;
 }
-function beep() { playAlertAudio(); }
+function beep() { if (state.soundOn===false) return; playAlertAudio(); }
 function buzz() { try { if(!navigator.vibrate) return; if(navigator.userActivation && !navigator.userActivation.hasBeenActive) return; navigator.vibrate([400,200,400,200,800]); } catch {} }
 
 /* ===== optional Media Session background experiment =====
@@ -2034,6 +2049,7 @@ function bindEvents() {
   $('#alertStopBtn').addEventListener('click',()=>{ stopLeaveAlert(); stopTestAlert(); });
   $('#bgAudioBtn').addEventListener('click',toggleBgAudio);
   $('#islandBtn').addEventListener('click',toggleBgAudio);
+  $('#soundBtn').addEventListener('click',toggleSound);
   document.addEventListener('visibilitychange',()=>{
     // 鎖屏／背景化時唔新開音訊，避免建立第二個 session 畀 iOS 交去其他分頁
     if (document.visibilityState!=='visible') return;
