@@ -12,6 +12,7 @@ iPhone 優先嘅單頁工具：九巴／龍運到站、香港天氣同出門倒�
 - **出門倒數**：常駐開啟，可自訂提前分鐘同通知；時間到自動提示。
 - **天氣**：香港天文台現況＋Open-Meteo 24 小時預報。
 - **版面**：iPhone 優先，支援深色／淺色、簡單模式同加入主畫面。
+<img width="703" height="1312" alt="image" src="https://github.com/user-attachments/assets/f6074145-f7b2-494b-a979-e40ce48534f9" />
 
 ## 使用
 
