@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="720" viewBox="0 0 1000 720">
+  <rect width="1000" height="720" fill="#eef2f7"/>
+  <text x="56" y="54" font-size="26" font-weight="800" fill="#1b2230" font-family="PingFang TC, Microsoft JhengHei, sans-serif">重要按鈕一覽 · 方塊版</text>
+  <text x="56" y="80" font-size="13" fill="#5c6778" font-family="PingFang TC, Microsoft JhengHei, sans-serif">唔畫成 phone，直接列操作；最易放入 README</text>
+
+  <g font-family="PingFang TC, Microsoft JhengHei, sans-serif">
+    <g transform="translate(56,110)">
+      <rect width="428" height="128" rx="22" fill="#ffffff" stroke="#e2e8f0"/>
+      <circle cx="52" cy="64" r="30" fill="#f5b301"/><text x="52" y="72" font-size="24" font-weight="800" fill="#241600" text-anchor="middle">↻</text>
+      <text x="100" y="52" font-size="16" font-weight="700" fill="#1b2230">重新整理班次</text>
+      <text x="100" y="80" font-size="12" fill="#5c6778">即時拉取最新到站時間同路線消息</text>
+      <text x="100" y="103" font-size="11" fill="#a86a00">右上第一個圓形掣</text>
+    </g>
+    <g transform="translate(516,110)">
+      <rect width="428" height="128" rx="22" fill="#ffffff" stroke="#e2e8f0"/>
+      <circle cx="52" cy="64" r="30" fill="#f5b301"/><text x="52" y="72" font-size="24" font-weight="800" fill="#241600" text-anchor="middle">↗</text>
+      <text x="100" y="52" font-size="16" font-weight="700" fill="#1b2230">九巴官方路線頁</text>
+      <text x="100" y="80" font-size="12" fill="#5c6778">帶入目前路線號，一撳就開官方頁</text>
+      <text x="100" y="103" font-size="11" fill="#a86a00">巴士卡右上 ↗</text>
+    </g>
+    <g transform="translate(56,258)">
+      <rect width="428" height="128" rx="22" fill="#ffffff" stroke="#e2e8f0"/>
+      <circle cx="52" cy="64" r="30" fill="#f5b301"/><text x="52" y="72" font-size="24" font-weight="800" fill="#241600" text-anchor="middle">📍</text>
+      <text x="100" y="52" font-size="16" font-weight="700" fill="#1b2230">就近車站</text>
+      <text x="100" y="80" font-size="12" fill="#5c6778">用位置自動搵最近站，唔使手動搜</text>
+      <text x="100" y="103" font-size="11" fill="#a86a00">主頁定位掣</text>
+    </g>
+    <g transform="translate(516,258)">
+      <rect width="428" height="128" rx="22" fill="#ffffff" stroke="#e2e8f0"/>
+      <circle cx="52" cy="64" r="30" fill="#f5b301"/><text x="52" y="72" font-size="24" font-weight="800" fill="#241600" text-anchor="middle">☀</text>
+      <text x="100" y="52" font-size="16" font-weight="700" fill="#1b2230">深 / 淺色</text>
+      <text x="100" y="80" font-size="12" fill="#5c6778">切換主題；可跟系統自動</text>
+      <text x="100" y="103" font-size="11" fill="#a86a00">頁首主題掣</text>
+    </g>
+    <g transform="translate(56,406)">
+      <rect width="428" height="128" rx="22" fill="#ffffff" stroke="#e2e8f0"/>
+      <circle cx="52" cy="64" r="30" fill="#f5b301"/><text x="52" y="72" font-size="20" font-weight="800" fill="#241600" text-anchor="middle">簡</text>
+      <text x="100" y="52" font-size="16" font-weight="700" fill="#1b2230">簡單模式</text>
+      <text x="100" y="80" font-size="12" fill="#5c6778">只收起次要控制，已存路線同書籤照顯示</text>
+      <text x="100" y="103" font-size="11" fill="#a86a00">頁首「簡／詳」</text>
+    </g>
+    <g transform="translate(516,406)">
+      <rect width="428" height="128" rx="22" fill="#ffffff" stroke="#e2e8f0"/>
+      <circle cx="52" cy="64" r="30" fill="#f5b301"/><text x="52" y="72" font-size="22" font-weight="800" fill="#241600" text-anchor="middle">🚪</text>
+      <text x="100" y="52" font-size="16" font-weight="700" fill="#1b2230">出門通知 / 停止提示</text>
+      <text x="100" y="80" font-size="12" fill="#5c6778">改分鐘或撳通知即開；到時自動倒數</text>
+      <text x="100" y="103" font-size="11" fill="#a86a00">黃色大掣「停止提示」即靜音</text>
+    </g>
+    <g transform="translate(56,554)">
+      <rect width="428" height="128" rx="22" fill="#ffffff" stroke="#e2e8f0"/>
+      <circle cx="52" cy="64" r="30" fill="#f5b301"/><text x="52" y="72" font-size="22" font-weight="800" fill="#241600" text-anchor="middle">＋</text>
+      <text x="100" y="52" font-size="16" font-weight="700" fill="#1b2230">儲存現況 / ★ 常用</text>
+      <text x="100" y="80" font-size="12" fill="#5c6778">存低路線同場景，下次一撳還原</text>
+      <text x="100" y="103" font-size="11" fill="#a86a00">簡單模式仍保留</text>
+    </g>
+    <g transform="translate(516,554)">
+      <rect width="428" height="128" rx="22" fill="#ffffff" stroke="#e2e8f0"/>
+      <circle cx="52" cy="64" r="30" fill="#f5b301"/><text x="52" y="72" font-size="20" font-weight="800" fill="#241600" text-anchor="middle">1/2/3</text>
+      <text x="100" y="52" font-size="16" font-weight="700" fill="#1b2230">24 小時間隔</text>
+      <text x="100" y="80" font-size="12" fill="#5c6778">揀每 1／2／3 小時顯示天氣格</text>
+      <text x="100" y="103" font-size="11" fill="#a86a00">天氣卡頂部</text>
+    </g>
+  </g>
+</svg>
