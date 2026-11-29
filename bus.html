@@ -31,7 +31,7 @@
   --out-xs:2px 2px 5px var(--sd), -2px -2px 5px var(--sl);
   --in:inset 5px 5px 10px var(--sd), inset -5px -5px 10px var(--sl);
   --in-sm:inset 3px 3px 6px var(--sd), inset -3px -3px 6px var(--sl);
-  --accent:#3b6fe0; --amber:#a86a00; --danger:#a86a00;
+  --accent:#3b6fe0; --amber:#a86a00; --danger:#a86a00; --stop-red:#d64545;
   --green:#2ea86b; --blue:#3b82c4; --line:rgba(43,54,72,.09); --radius:28px;
 }
 @media (prefers-color-scheme: dark) {
@@ -166,6 +166,11 @@ body.dragging-card *{user-select:none;-webkit-user-select:none}
 .ride-panel.near .ride-state{color:var(--amber);background:rgba(217,138,0,.14)}
 .ride-panel.soon .ride-state,.ride-panel.due .ride-state{color:var(--accent);background:rgba(59,111,224,.14)}
 .leave-card .ride-panel.near .ride-state,.leave-card .ride-panel.soon .ride-state,.leave-card .ride-panel.due .ride-state{background:none;padding:0;box-shadow:none}
+.ride-panel.notify-on,.ride-panel.notify-on.soon,.ride-panel.notify-on.due,.ride-panel.notify-on.near{background:#f5b301;color:#241600;box-shadow:0 6px 14px rgba(168,106,0,.22)}
+.ride-panel.notify-on .ride-count,.ride-panel.notify-on.soon .ride-count,.ride-panel.notify-on.due .ride-count,.ride-panel.notify-on.near .ride-count,
+.ride-panel.notify-on .ride-unit,.ride-panel.notify-on .ride-state,.ride-panel.notify-on.soon .ride-state,.ride-panel.notify-on.due .ride-state,.ride-panel.notify-on.near .ride-state,
+.ride-panel.notify-on .ride-clock,.ride-panel.notify-on .ride-note,.ride-panel.notify-on .ride-tags,.ride-panel.notify-on .tag{color:#241600}
+.ride-panel.notify-on .ride-state,.ride-panel.notify-on.soon .ride-state,.ride-panel.notify-on.due .ride-state,.ride-panel.notify-on.near .ride-state{background:transparent}
 .ride-note{font-size:11px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;font-variant-numeric:tabular-nums}
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 .tag{font-size:9.5px;font-weight:700;padding:2px 7px;border-radius:999px;background:rgba(217,138,0,.14);color:var(--amber)}
@@ -176,15 +181,13 @@ button,a,input,label,[role="button"]{touch-action:manipulation}
 .ride-row:last-child{border-bottom:0}.ride-row .t{color:var(--ink3);font-variant-numeric:tabular-nums}
 .ride-row.selected{background:#f5b301;color:#241600;box-shadow:0 6px 14px rgba(168,106,0,.22)}.ride-row.selected .m,.ride-row.selected .mu,.ride-row.selected .t,.ride-row.selected .tag{color:#241600}.ride-row.selected .tag{background:rgba(36,22,0,.12)}
 .ride-row .m{color:var(--amber);font-size:15px;font-weight:800;font-variant-numeric:tabular-nums}.ride-row .mu{font-size:10px;font-weight:500;color:var(--ink3)}
-.alert-bar{display:flex;align-items:center;gap:10px;margin-top:12px;padding:12px 14px;border-radius:14px;background:var(--surface);box-shadow:var(--in-sm),inset 3px 0 0 var(--danger);color:var(--amber);font-size:13px;font-weight:700}
-.alert-bar button{margin-left:auto;flex:none;border:0;border-radius:999px;padding:12px 22px;min-height:44px;background:var(--surface);box-shadow:var(--out-sm);color:var(--danger);font-size:14px;font-weight:800;white-space:nowrap}
-.alert-bar [data-action="stop-alert"]{margin-left:0;padding:13px 24px;font-size:15px}
-.alert-bar[hidden]{display:none}
-.alert-bar.floating{position:fixed;top:calc(8px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:70;width:max-content;max-width:94vw;box-shadow:0 10px 30px rgba(0,0,0,.25),inset 3px 0 0 var(--danger)}
 .leave-bar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-top:6px;padding-top:6px;border-top:1px solid var(--line)}
 .notify-toggle{border:0;border-radius:999px;padding:7px 11px;white-space:nowrap;background:var(--surface);box-shadow:var(--out-sm);color:var(--amber);font-size:11.5px;font-weight:800}
 .card-head .notify-toggle{padding:5px 9px;font-size:10.5px}
 .notify-toggle[aria-pressed="true"]{box-shadow:0 4px 10px rgba(168,106,0,.2);background:#f5b301;color:#241600}
+.stop-alert-btn{width:100%;margin-top:8px;padding:13px;border:0;border-radius:13px;background:var(--surface);box-shadow:inset 0 0 0 2px var(--stop-red),var(--out-sm);color:var(--stop-red);font-size:15px;font-weight:800}
+.stop-alert-btn:active{box-shadow:inset 0 0 0 2px var(--stop-red),var(--in-sm)}
+.stop-alert-btn[disabled]{opacity:.55;box-shadow:var(--in-sm);color:var(--ink3)}
 .island-toggle{border:0;border-radius:999px;padding:6px 10px;white-space:nowrap;background:var(--surface);box-shadow:var(--out-xs);color:var(--ink2);font-size:10.5px;font-weight:700}
 .island-toggle[aria-pressed="true"]{box-shadow:0 4px 10px rgba(168,106,0,.2);background:#f5b301;color:#241600}
 .leave-walk{display:flex;align-items:center;gap:8px;font-size:11.5px;color:var(--ink2)}
@@ -332,7 +335,6 @@ button,a,input,label,[role="button"]{touch-action:manipulation}
   <symbol id="i-umbrella" viewBox="0 0 24 24"><path d="M4 13a8 8 0 0 1 16 0H4Z"/><path d="M12 13v6a2 2 0 0 0 4 0"/></symbol>
   <symbol id="i-warning" viewBox="0 0 24 24"><path d="M12 3 2 20h20L12 3Z"/><path d="M12 9v5M12 17h.01"/></symbol>
 </svg>
-<div class="alert-bar floating" id="alertBar" role="status" hidden><span id="alertBarText">🔔 出門提示持續中（聲音／震動）</span><button type="button" data-action="stop-alert">停止提示</button></div>
 <div class="app">
   <header class="hero">
     <div class="hero-top">
@@ -391,7 +393,7 @@ button,a,input,label,[role="button"]{touch-action:manipulation}
         <button class="notify-toggle" id="notifyBtn" type="button" aria-pressed="false">出門通知：關</button>
         <button class="drag-handle" type="button" data-drag-panel="leave" aria-label="拖動排序出門通知" title="拖動排序"><svg class="ico" aria-hidden="true"><use href="#i-grip"></use></svg></button>
       </div>
-      <div class="leave-help" id="leaveHelp" hidden>先喺巴士卡揀一班車（黃底深棕），再按右上角「出門通知」開關；黃色 MM:SS 倒數到 00:00 就會提示出門；系統通知會同音效、震動一齊持續發出，直到按「停止提示」（需通知權限）。動態島開啟時提示音會經背景音訊播，鎖屏／背景仍會響。若已過通知時間，會直接顯示到站時間，唔再響提示。</div>
+      <div class="leave-help" id="leaveHelp" hidden>先喺巴士卡揀一班車（黃底深棕），再按右上角「出門通知」開關；黃色 MM:SS 倒數到 00:00 就會提示出門；系統通知會同音效、震動一齊持續發出，直到按下方的紅色「停止通知」（需通知權限）。動態島開啟時提示音會經背景音訊播，鎖屏／背景仍會響。若已過通知時間，會直接顯示到站時間，唔再響提示。</div>
       <div id="leaveArea" class="ride-area" aria-live="off"></div>
       <div class="leave-bar">
         <div class="leave-walk" id="leaveWalk">
@@ -405,7 +407,7 @@ button,a,input,label,[role="button"]{touch-action:manipulation}
         <button class="island-toggle" id="islandBtn" type="button" aria-pressed="false" aria-label="開啟動態島" title="動態島／背景音訊">🏝️</button>
         <button class="island-toggle" id="soundBtn" type="button" aria-pressed="true" aria-label="關閉出門提示音" title="出門提示音">🔊 開</button>
       </div>
-      <button class="util-btn" id="alertStopBtn" type="button" hidden aria-pressed="false" style="flex:1;min-width:100%;margin-top:6px;padding:13px;font-size:15px;background:var(--accent);color:#241600">🔇 停止提示</button>
+      <button class="stop-alert-btn" id="alertStopBtn" type="button" hidden aria-pressed="false">🔇 停止通知</button>
       <div class="alert-config">
         <label>提示次數
           <select id="alertRepeat" aria-label="提示次數">
@@ -542,7 +544,7 @@ button,a,input,label,[role="button"]{touch-action:manipulation}
 <noscript><p style="text-align:center;padding:24px">請開啟 JavaScript 以查看實時班次及天氣。</p></noscript>
 <script>
 'use strict';
-const VERSION='1.0.54';
+const VERSION='1.0.55';
 /* ===== config ===== */
 const API = {
   routes: 'https://data.etabus.gov.hk/v1/transport/kmb/route/',
@@ -636,7 +638,7 @@ const state = {
   theme:'auto', simpleMode:false, weather:null, hourly:null, weatherLoc:'auto', hourlyStep:3,
   panelOrder:DEFAULT_PANEL_ORDER.slice(), newsVisible:false, news:null, testDue:0, testMode:'', testAlertInterval:null,
   routeNews:{}, routeNewsOpen:false,
-  alertOn:false, alertMax:0, alertCount:0, soundOn:true, audioCtx:null, alertAudio:null, alertPool:[], alertIndex:0, audioUnlocked:false, dueSince:0, alertSuppressedTarget:null, wakeLock:null, wakeLockWanted:true, notifyEnabled:false, leaveNotifiedTarget:null, lastLeaveTarget:null, leavePendingTarget:null, skipAlertTarget:null,
+  alertOn:false, alertMax:0, alertCount:0, soundOn:true, audioCtx:null, alertAudio:null, alertPool:[], alertIndex:0, audioUnlocked:false, dueSince:0, alertSuppressedTarget:null, alertStopped:false, wakeLock:null, wakeLockWanted:true, notifyEnabled:false, leaveNotifiedTarget:null, lastLeaveTarget:null, leavePendingTarget:null, skipAlertTarget:null,
   bgAudioOn:false, bgAudioEl:null, bgAudioURI:'', bgAlertTimer:null, bgAuto:false, bgAutoStarted:false, bgMetaKey:'', bgMetaIcon:'', tabId:(Math.random().toString(36).slice(2)+Date.now().toString(36)), arrivalPhase:false, arrivalPhaseTarget:null,
 };
 let etaToken=0, wxToken=0, hourlyToken=0, newsToken=0, routeNewsToken=0, toastTimer=null, alertTimer=null, bgLoopTimer=null;
@@ -751,6 +753,7 @@ function loadPrefs() {
   state.panelOrder=(!po || JSON.stringify(normalizedOrder)===JSON.stringify(OLD_PANEL_ORDER))?DEFAULT_PANEL_ORDER.slice():normalizedOrder;
   if (JSON.stringify(state.panelOrder)!==JSON.stringify(normalizedOrder)) writeJSON(KEYS.panelOrder,state.panelOrder);
   state.notifyEnabled=false;
+  state.alertStopped=false;
   state.bgAuto=readJSON(KEYS.bgAuto,false)===true;
   state.simpleMode=readJSON(KEYS.simpleMode,false)===true;
   state.wakeLockWanted=true;
@@ -826,7 +829,13 @@ function renderUtilityButtons() {
   const mediaOn=!!state.bgAudioOn;
   if (islandBtn) { islandBtn.textContent='🏝️'; islandBtn.setAttribute('aria-pressed',String(mediaOn)); islandBtn.setAttribute('aria-label',mediaOn?'關閉動態島':'開啟動態島'); }
   if (soundBtn) { const on=state.soundOn!==false; soundBtn.textContent=on?'🔊 開':'🔇 關'; soundBtn.setAttribute('aria-pressed',String(on)); soundBtn.setAttribute('aria-label',on?'關閉出門提示音':'開啟出門提示音'); }
-  if (stopBtn) { const on=state.alertOn||!!state.testAlertInterval; stopBtn.hidden=!on; stopBtn.setAttribute('aria-pressed',String(on)); stopBtn.textContent=state.testAlertInterval&&!state.alertOn?'🔇 停止測試提示':'🔇 停止提示'; }
+  if (stopBtn) {
+    const show=!!state.notifyEnabled||!!state.testAlertInterval;
+    const stopped=!!state.alertStopped&&!!state.notifyEnabled&&!state.testAlertInterval;
+    stopBtn.hidden=!show; stopBtn.disabled=stopped;
+    stopBtn.setAttribute('aria-pressed',String(stopped));
+    stopBtn.textContent=stopped?'🔇 已停止通知 · 關開通知可重啟':(state.testAlertInterval&&!state.notifyEnabled?'🔇 停止測試提示':'🔇 停止通知');
+  }
 }
 function toggleSound() {
   state.soundOn=state.soundOn===false;
@@ -861,7 +870,7 @@ async function requestWakeLock(silent=false) {
 }
 async function sendLeaveNotification(title, body) {
   if (!state.notifyEnabled || !('Notification' in window) || Notification.permission!=='granted') return false;
-  const opts={body,icon:$('#favicon')?.href,tag:'hkbus-leave',renotify:true,data:{url:location.href}};
+  const opts={body,icon:$('#favicon')?.href,tag:'hkbus-leave',renotify:true,silent:state.soundOn===false,data:{url:location.href}};
   try {
     let reg=null;
     if ('serviceWorker' in navigator) reg=await navigator.serviceWorker.getRegistration().catch(()=>null);
@@ -894,7 +903,7 @@ async function showTestNotification(title,body) {
     let reg=null;
     if ('serviceWorker' in navigator) reg=await navigator.serviceWorker.getRegistration()||await navigator.serviceWorker.register('./sw.js').catch(()=>null);
     const icon=$('#favicon')?.href;
-    const opts={body,icon,tag:'hkbus-test',renotify:true,data:{url:location.href}};
+    const opts={body,icon,tag:'hkbus-test',renotify:true,silent:true,data:{url:location.href}};
     if (reg?.showNotification) await reg.showNotification(title,opts);
     else new Notification(title,opts);
     testLog('系統通知已顯示（本機模擬，非 Web Push 送達）');
@@ -954,6 +963,10 @@ function tickTest() {
     renderUtilityButtons();
   }
 }
+function rearmNotify() {
+  state.alertStopped=false; state.alertSuppressedTarget=null;
+  renderUtilityButtons();
+}
 async function toggleNotify() {
   const turningOff=state.notifyEnabled && ('Notification' in window) && Notification.permission==='granted';
   // 只在開啟時借真實觸控手勢啟動背景音訊；關閉時唔好再開任何音訊入口
@@ -961,16 +974,18 @@ async function toggleNotify() {
   if (!('Notification' in window)) { toast('此瀏覽器不支援通知'); return; }
   let perm=Notification.permission;
   if (turningOff) {
-    state.notifyEnabled=false; stopLeaveAlert(); renderUtilityButtons(); toast('出門通知已關閉'); return;
+    state.notifyEnabled=false; stopLeaveAlert(false,true); renderUtilityButtons(); toast('出門通知已關閉'); return;
   }
-  unlockAudio(); playEnableChime();
+  unlockAudio();
+  if (state.soundOn!==false) playEnableChime();
   if (perm==='default') { try { perm=await Notification.requestPermission(); } catch { perm='denied'; } }
   if (perm!=='granted') { state.notifyEnabled=false; renderUtilityButtons(); toast(perm==='denied'?'通知權限已被封鎖':'未授權通知'); return; }
-  state.notifyEnabled=true; markLateLeaveIfPast(); renderUtilityButtons(); tickLeave(); toast('出門通知已開啟 · 下次須重新開啟');
+  state.notifyEnabled=true; rearmNotify(); markLateLeaveIfPast(); renderUtilityButtons(); tickLeave(); toast('出門通知已開啟 · 下次須重新開啟');
 }
 async function autoNotifyOn() {
   // 改提前分鐘通常係一次觸控，趁機自動開通知同背景入口
   if (startBgAudio(true,true)) { state.bgAuto=true; writeJSON(KEYS.bgAuto,true); }
+  rearmNotify();
   if (state.notifyEnabled) return;
   if (!('Notification' in window) || Notification.permission==='denied') return;
   let perm=Notification.permission;
@@ -1005,7 +1020,7 @@ function applyScene(id) {
   saveCurrent(); writeJSON(KEYS.stopByKey,state.stopByKey); writeJSON(KEYS.walk,state.walkMin);
   try{localStorage.setItem(KEYS.activeScene,id)}catch{}
   state.stops=[]; state.etas=[]; state.selectedBus=0; state.etaError=null;
-  renderScenes(); renderBus(); renderLeave();
+  rearmNotify(); renderScenes(); renderBus(); renderLeave();
   loadStops().then(()=>refreshEta()); loadHourly();
 }
 function saveCurrentScene() {
@@ -1437,7 +1452,6 @@ function renderEta() {
     : '';
   $('#leaveArea').innerHTML=`<div class="ride-panel" id="ridePanel"><div class="ride-main"><div class="ride-line"><strong class="ride-count" id="leaveCountdown">--:--</strong><span class="ride-state" id="leaveState">後出門：</span><span class="ride-clock" id="leaveClock">—</span><span class="ride-tags" id="leaveTags">${tags}</span></div><span class="ride-note" id="leaveSub">—</span></div></div><span class="sr-only" id="leaveA11y" aria-live="polite"></span>`;
   $('#etaArea').innerHTML=`${etaStatusHTML()}${rows}`;
-  $('#alertBar').hidden=!state.alertOn;
   $('#etaUpdated').textContent=state.etaFetchedAt
     ? (state.etaError?`上次更新 ${timeWithSec(state.etaFetchedAt)}`:`更新於 ${timeWithSec(state.etaFetchedAt)}`)
     : '尚未更新';
@@ -1543,8 +1557,6 @@ function tickLeave() {
         phase='arrived'; digits='00:00'; clock=`(${timeOf(info.arrival)})`;
         spoken=`已到站 · ${timeOf(info.arrival)}`;
       }
-      const alertParts=(state.soundOn===false?'':'聲音／')+'震動／通知';
-      const barText=$('#alertBarText'); if (barText) barText.textContent=forceArrival?`🚌 到站 ${timeOf(info.arrival)}`:(armed?`🔔 已出門 · 到站倒數中（${alertParts}）`:`🔔 出門提示持續中（${alertParts}）`);
       if (state.alertSuppressedTarget!==target && !forceArrival) startLeaveAlert();
     } else {
       state.dueSince=0;
@@ -1556,7 +1568,7 @@ function tickLeave() {
       spoken=`出門倒數 · 出門 ${timeOf(target)} · 到站 ${timeOf(info.arrival)}`;
     }
   }
-  const notifyYellow=!!state.notifyEnabled && !state.arrivalPhase && !state.alertSuppressedTarget && !state.alertOn;
+  const notifyYellow=!!state.notifyEnabled && !state.alertStopped && !state.arrivalPhase && !state.alertSuppressedTarget && !state.alertOn;
   panel.classList.toggle('notify-on', notifyYellow);
   if (!state.notifyEnabled) { digits='--:--'; clock='—'; spoken='出門通知未開啟'; }
   count.textContent=digits;
@@ -1569,7 +1581,7 @@ function tickLeave() {
 }
 function adjustWalk(delta) {
   const next=clampWalk(state.walkMin+delta); if(next===state.walkMin) return;
-  state.walkMin=next; writeJSON(KEYS.walk,next); renderLeave(); autoNotifyOn();
+  state.walkMin=next; writeJSON(KEYS.walk,next); renderLeave(); rearmNotify(); autoNotifyOn();
 }
 /* ===== persistent leave alert ===== */
 function ensureAudio() {
@@ -1863,27 +1875,25 @@ function autoBgAudioStop() {
 }
 
 function startLeaveAlert() {
-  if (state.alertOn || !state.notifyEnabled) return;
+  if (state.alertOn || !state.notifyEnabled || state.alertStopped) return;
   state.alertSuppressedTarget=null;
   state.alertCount=1;
   state.alertOn=true; renderUtilityButtons(); beep(); buzz();
-  const info=leaveInfo(), notifTitle='出門提示', notifBody=`${state.route} 路線 · ${timeOf(info.arrival)} 到站 · 按「停止提示」關閉`;
+  const info=leaveInfo(), notifTitle='出門提示', notifBody=`${state.route} 路線 · ${timeOf(info.arrival)} 到站 · 按下方紅色「停止通知」關閉`;
   sendLeaveNotification(notifTitle, notifBody);
   alertTimer=setInterval(()=>{
     if (state.alertMax>0 && state.alertCount>=state.alertMax) { stopLeaveAlert(true,true); toast(`提示已完成 ${state.alertMax} 次`); return; }
     state.alertCount++; beep(); buzz(); sendLeaveNotification(notifTitle, notifBody);
   },1500);
-  renderEta(); tickLeave(); toast('出門提示已開啟 · 系統通知會持續發出 · 按「停止提示」關閉');
+  renderEta(); tickLeave(); toast('出門提示已開啟 · 按下方紅色「停止通知」關閉');
 }
 function stopLeaveAlert(suppress=true, silent=false) {
   if (alertTimer) { clearInterval(alertTimer); alertTimer=null; }
   try { if(navigator.vibrate) navigator.vibrate(0); } catch {}
-  if (suppress) {
-    const info=leaveInfo();
-    if (info.target!=null && Number.isFinite(info.target)) state.alertSuppressedTarget=info.target;
-  }
-  if (!state.alertOn) return;
-  state.alertOn=false; restoreBgAudio(); renderUtilityButtons(); renderEta(); tickLeave(); if(!silent) toast('已停止出門提示');
+  if (suppress) { state.alertStopped=true; state.alertSuppressedTarget=null; }
+  if (state.alertOn) { state.alertOn=false; restoreBgAudio(); }
+  renderUtilityButtons(); renderEta(); tickLeave();
+  if(!silent && suppress) toast('已停止通知 · 關開出門通知可重新啟動');
 }
 /* ===== weather + 3-hour forecast ===== */
 function rainNowText(cur) {
@@ -2199,27 +2209,24 @@ function bindEvents() {
   $('#alertRepeat').addEventListener('change',(e)=>{
     const n=Number(e.target.value); state.alertMax=[0,3,5,10].includes(n)?n:0;
     writeJSON(KEYS.alertRepeat,state.alertMax);
+    rearmNotify();
     toast(state.alertMax?`提示會響 ${state.alertMax} 次`:'提示會持續響');
   });
   $$('[data-walk]').forEach(b=>b.addEventListener('click',()=>{
     const n=Number(b.dataset.walk); if(!Number.isFinite(n)) return;
-    state.walkMin=clampWalk(n); writeJSON(KEYS.walk,state.walkMin); renderLeave(); autoNotifyOn();
+    state.walkMin=clampWalk(n); writeJSON(KEYS.walk,state.walkMin); renderLeave(); rearmNotify(); autoNotifyOn();
   }));
   $('#etaArea').addEventListener('click',(e)=>{
     const pick=e.target.closest('[data-eta-pick]');
-    if (pick) { state.selectedBus=Number(pick.dataset.etaPick)||0; renderEta(); tickEtas(); tickLeave(); return; }
+    if (pick) { state.selectedBus=Number(pick.dataset.etaPick)||0; rearmNotify(); renderEta(); tickEtas(); tickLeave(); return; }
     const act=e.target.closest('[data-action]');
     if (!act) return;
     if (act.dataset.action==='retry') refreshEta();
-    if (act.dataset.action==='stop-alert') stopLeaveAlert();
   });
   $('#etaArea').addEventListener('keydown',(e)=>{
     if (e.key!=='Enter' && e.key!==' ') return;
     const row=e.target.closest('[data-eta-pick]');
     if (row) { e.preventDefault(); row.click(); }
-  });
-  $('#alertBar').addEventListener('click',(e)=>{
-    if (e.target.closest('[data-action="stop-alert"]')) { stopLeaveAlert(); return; }
   });
   $('#routeSearch').addEventListener('input',(e)=>renderRouteList(e.target.value));
   $('#stopSearch').addEventListener('input',(e)=>renderStopList(e.target.value));
