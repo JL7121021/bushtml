@@ -31,7 +31,7 @@
   --out-xs:2px 2px 5px var(--sd), -2px -2px 5px var(--sl);
   --in:inset 5px 5px 10px var(--sd), inset -5px -5px 10px var(--sl);
   --in-sm:inset 3px 3px 6px var(--sd), inset -3px -3px 6px var(--sl);
-  --accent:#3b6fe0; --amber:#d98a00; --danger:#3b6fe0;
+  --accent:#3b6fe0; --amber:#a86a00; --danger:#a86a00;
   --green:#2ea86b; --blue:#3b82c4; --line:rgba(43,54,72,.09); --radius:28px;
 }
 @media (prefers-color-scheme: dark) {
@@ -42,7 +42,7 @@
     --card-bg:linear-gradient(145deg,rgba(255,255,255,.06),rgba(255,255,255,.012)),var(--surface);
     --card-line:rgba(255,255,255,.1); --card-shadow:rgba(0,0,0,.44);
     --sd:rgba(0,0,0,.58); --sl:rgba(255,255,255,.055);
-    --accent:#7ba6ff; --amber:#ffb340; --danger:#7ba6ff; --line:rgba(255,255,255,.08);
+    --accent:#7ba6ff; --amber:#ffb340; --danger:#ffb340; --line:rgba(255,255,255,.08);
   }
 }
 :root[data-theme="dark"] {
@@ -52,7 +52,7 @@
   --card-bg:linear-gradient(145deg,rgba(255,255,255,.06),rgba(255,255,255,.012)),var(--surface);
   --card-line:rgba(255,255,255,.1); --card-shadow:rgba(0,0,0,.44);
   --sd:rgba(0,0,0,.58); --sl:rgba(255,255,255,.055);
-  --accent:#7ba6ff; --amber:#ffb340; --danger:#7ba6ff; --line:rgba(255,255,255,.08);
+  --accent:#7ba6ff; --amber:#ffb340; --danger:#ffb340; --line:rgba(255,255,255,.08);
 }
 *{-webkit-tap-highlight-color:transparent} html{-webkit-text-size-adjust:100%} [hidden]{display:none!important}
 body{margin:0;min-height:100dvh;background:var(--bg-grad);background-attachment:fixed;color:var(--ink);overflow-x:hidden;touch-action:manipulation;transition:background .35s ease;
@@ -154,16 +154,16 @@ body.simple-mode .scene.add,body.simple-mode .panel-moves,body.simple-mode .aler
 button,a,input,label,[role="button"]{touch-action:manipulation}
 .ride-rows{margin-top:8px}.ride-row{display:flex;align-items:center;gap:6px;padding:7px 8px;font-size:12px;border-bottom:1px solid var(--line);border-radius:10px;flex-wrap:wrap}
 .ride-row:last-child{border-bottom:0}.ride-row .t{color:var(--ink3);font-variant-numeric:tabular-nums}
-.ride-row.selected{background:var(--surface);box-shadow:var(--in-sm)}.ride-row.selected .m,.ride-row.selected .t{color:var(--accent)}
-.ride-row .m{font-weight:750;font-variant-numeric:tabular-nums}.ride-row .mu{font-size:10px;font-weight:500;color:var(--ink3)}
-.alert-bar{display:flex;align-items:center;gap:10px;margin-top:12px;padding:12px 14px;border-radius:14px;background:var(--surface);box-shadow:var(--in-sm),inset 3px 0 0 var(--danger);font-size:13px}
+.ride-row.selected{background:var(--surface);box-shadow:var(--in-sm)}.ride-row.selected .m{color:var(--amber)}.ride-row.selected .t{color:var(--accent)}
+.ride-row .m{color:var(--amber);font-size:15px;font-weight:800;font-variant-numeric:tabular-nums}.ride-row .mu{font-size:10px;font-weight:500;color:var(--ink3)}
+.alert-bar{display:flex;align-items:center;gap:10px;margin-top:12px;padding:12px 14px;border-radius:14px;background:var(--surface);box-shadow:var(--in-sm),inset 3px 0 0 var(--danger);color:var(--amber);font-size:13px;font-weight:700}
 .alert-bar button{margin-left:auto;flex:none;border:0;border-radius:999px;padding:12px 22px;min-height:44px;background:var(--surface);box-shadow:var(--out-sm);color:var(--danger);font-size:14px;font-weight:800;white-space:nowrap}
 .alert-bar [data-action="stop-alert"]{margin-left:0;padding:13px 24px;font-size:15px}
 .alert-bar[hidden]{display:none}
 .alert-bar.floating{position:fixed;top:calc(8px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:70;width:max-content;max-width:94vw;box-shadow:0 10px 30px rgba(0,0,0,.25),inset 3px 0 0 var(--danger)}
 .leave-bar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-top:8px;padding-top:8px;border-top:1px solid var(--line)}
-.notify-toggle{border:0;border-radius:999px;padding:7px 11px;white-space:nowrap;background:var(--surface);box-shadow:var(--out-sm);color:var(--accent);font-size:11px;font-weight:700}
-.notify-toggle[aria-pressed="true"]{box-shadow:var(--in-sm)}
+.notify-toggle{border:0;border-radius:999px;padding:7px 11px;white-space:nowrap;background:var(--surface);box-shadow:var(--out-sm);color:var(--amber);font-size:11.5px;font-weight:800}
+.notify-toggle[aria-pressed="true"]{box-shadow:var(--in-sm);background:rgba(168,106,0,.12)}
 .leave-walk{display:flex;align-items:center;gap:8px;font-size:11.5px;color:var(--ink2)}
 .stepper{display:inline-flex;align-items:center;gap:5px;padding:4px;border-radius:12px;background:var(--surface);box-shadow:var(--in-sm);font-variant-numeric:tabular-nums}
 .stepper button{width:25px;height:25px;border:0;border-radius:9px;background:var(--surface);box-shadow:var(--out-xs);font-size:15px;display:grid;place-items:center}
@@ -184,7 +184,7 @@ button,a,input,label,[role="button"]{touch-action:manipulation}
 
 /* weather */
 .warning{display:flex;gap:8px;align-items:flex-start;padding:8px 10px;margin-bottom:9px;border-radius:14px;background:var(--surface);box-shadow:var(--in-sm),inset 3px 0 0 var(--amber);font-size:11.5px;line-height:1.45}
-.warning b{display:block;font-size:12px;margin-bottom:1px}.warning p{margin:0;color:var(--ink2)}
+.warning b{display:block;font-size:12px;margin-bottom:1px;color:var(--amber)}.warning p{margin:0;color:var(--ink2)}
 .wx-now{display:flex;align-items:center;gap:10px;margin-bottom:6px}.wx-icon{font-size:32px;line-height:1}
 .wx-now-copy{flex:1;min-width:0}.wx-now-copy strong{display:block;font-size:15px;font-weight:700}
 .wx-source-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:1px}
@@ -199,7 +199,7 @@ button,a,input,label,[role="button"]{touch-action:manipulation}
 .hourly-step select{border:0;border-radius:999px;padding:4px 8px;background:var(--surface);box-shadow:var(--out-xs);color:var(--accent);font-size:10px;font-weight:700;-webkit-appearance:none}
 .wx-rain-sources{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 6px 2px}
 .rain-src{font-size:9.5px;color:var(--ink3);padding:3px 7px;border-radius:999px;background:var(--surface);box-shadow:var(--out-xs)}
-.rain-src b{color:var(--accent)}.rain-src em{font-style:normal;color:var(--ink);font-weight:750;font-variant-numeric:tabular-nums}
+.rain-src b{color:var(--accent)}.rain-src em{font-style:normal;color:var(--amber);font-weight:800;font-variant-numeric:tabular-nums}
 .wx-hours{display:flex;gap:5px;overflow-x:auto;padding:2px 0 4px;margin:0 -2px;scrollbar-width:none}
 .wx-hours::-webkit-scrollbar{display:none}
 .hour{flex:0 0 44px;border-radius:12px;padding:5px 2px;background:var(--surface);box-shadow:var(--out-sm);display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center}
@@ -462,7 +462,7 @@ button,a,input,label,[role="button"]{touch-action:manipulation}
 <noscript><p style="text-align:center;padding:24px">請開啟 JavaScript 以查看實時班次及天氣。</p></noscript>
 <script>
 'use strict';
-const VERSION='1.0.32';
+const VERSION='1.0.33';
 /* ===== config ===== */
 const API = {
   routes: 'https://data.etabus.gov.hk/v1/transport/kmb/route/',
