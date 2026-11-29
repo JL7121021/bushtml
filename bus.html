@@ -59,7 +59,7 @@ body{margin:0;min-height:100dvh;background:var(--bg-grad);background-attachment:
  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang HK","PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;
  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
 button,input{font-family:inherit} button{cursor:pointer;color:inherit} button:active{transform:scale(.975)}
-.app{max-width:500px;margin:0 auto;box-sizing:border-box;padding:calc(10px + env(safe-area-inset-top)) 12px calc(20px + env(safe-area-inset-bottom))}
+.app{max-width:500px;margin:0 auto;box-sizing:border-box;padding:calc(8px + env(safe-area-inset-top)) 12px calc(16px + env(safe-area-inset-bottom))}
 
 /* header */
 .hero{padding:0 3px}.hero-top{display:flex;align-items:center;gap:6px}
@@ -71,7 +71,7 @@ button,input{font-family:inherit} button{cursor:pointer;color:inherit} button:ac
 .theme-btn{width:28px;height:28px;font-size:12px}
 .theme-btn:active,.mini-btn:active{box-shadow:var(--in-sm)}
 .theme-btn[aria-pressed="true"]{box-shadow:var(--in-sm);color:var(--accent)}
-body.simple-mode .scene.add,body.simple-mode .panel-moves,body.simple-mode .alert-config,body.simple-mode .route-news,body.simple-mode .route-news-list,body.simple-mode .a2hs{display:none!important}
+body.simple-mode .scene.add,body.simple-mode .panel-moves,body.simple-mode .alert-config,body.simple-mode .service-news,body.simple-mode .route-news-list,body.simple-mode .a2hs{display:none!important}
 .a2hs{display:flex;align-items:center;gap:8px;margin-top:5px;padding:6px 9px;border-radius:14px;background:var(--surface);box-shadow:var(--out-sm);font-size:11px;color:var(--ink2);line-height:1.4}
 .a2hs b{color:var(--ink)} .a2hs button{margin-left:auto;flex:none;border:0;border-radius:999px;padding:4px 10px;background:var(--surface);box-shadow:var(--out-xs);color:var(--ink3);font-size:11px}
 .utility-bar{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
@@ -79,12 +79,16 @@ body.simple-mode .scene.add,body.simple-mode .panel-moves,body.simple-mode .aler
 .util-btn[aria-pressed="true"]{box-shadow:var(--in-sm);color:var(--accent)}
 .util-btn:active{box-shadow:var(--in-sm)}
 /* cards */
-.stack{display:flex;flex-direction:column;gap:12px;margin-top:12px}
-.card{background:var(--card-bg);border:1px solid var(--card-line);border-radius:22px;padding:14px;box-shadow:var(--out),0 16px 34px var(--card-shadow)}
-.card-head{display:flex;align-items:center;gap:9px;margin-bottom:9px}
+.stack{display:flex;flex-direction:column;gap:9px;margin-top:9px}
+.card{background:var(--card-bg);border:1px solid var(--card-line);border-radius:18px;padding:11px;box-shadow:var(--out),0 16px 34px var(--card-shadow)}
+.card-head{display:flex;align-items:center;gap:7px;margin-bottom:6px}
 .card-head h1,.card-head h2{margin:0;font-size:16px;font-weight:700;letter-spacing:-.015em}
-.head-ico{width:28px;height:28px;border-radius:10px;flex:none;display:grid;place-items:center;font-size:14px;background:var(--surface);box-shadow:var(--out-xs)}
+.head-ico{width:26px;height:26px;border-radius:9px;flex:none;display:grid;place-items:center;font-size:13px;background:var(--surface);box-shadow:var(--out-xs)}
+.info-btn{width:20px;height:20px;flex:none;border:0;border-radius:50%;background:var(--surface);box-shadow:var(--out-xs);color:var(--ink3);font-size:11px;font-weight:800;line-height:1;display:grid;place-items:center}
+.info-btn[aria-expanded="true"]{box-shadow:var(--in-sm);color:var(--accent)}
+.leave-help{margin:-2px 0 6px;padding:7px 9px;border-radius:11px;background:var(--surface);box-shadow:var(--in-sm);color:var(--ink2);font-size:10.5px;line-height:1.5}
 .wx-ico{color:#f5a623}.head-note{margin-left:auto;font-size:11px;color:var(--ink3);font-variant-numeric:tabular-nums}
+.wx-hourly-card .card-head h2{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .panel-moves{display:inline-flex;gap:6px;margin-left:2px;flex:none}
 .bus .panel-moves{margin-left:auto}
 .panel-move-btn{width:28px;height:28px;border:0;border-radius:9px;background:var(--surface);box-shadow:var(--out-xs);color:var(--ink2);font-size:13px;line-height:1;display:grid;place-items:center}
@@ -92,11 +96,11 @@ body.simple-mode .scene.add,body.simple-mode .panel-moves,body.simple-mode .aler
 .panel-move-btn:disabled{opacity:.35;box-shadow:none;cursor:default}
 
 /* scenes */
-.scenes{display:flex;gap:7px;overflow-x:auto;margin:-2px 0 9px;padding:2px 0 4px;scrollbar-width:none}
+.scenes{display:flex;gap:6px;overflow-x:auto;margin:-2px 0 6px;padding:2px 0 3px;scrollbar-width:none}
 .scenes::-webkit-scrollbar{display:none}
-.scene{flex:0 0 auto;display:inline-flex;align-items:center;gap:6px;border:0;border-radius:999px;padding:7px 12px;background:var(--surface);box-shadow:var(--out-sm);font-size:11.5px;font-weight:650;white-space:nowrap}
+.scene{flex:0 0 auto;display:inline-flex;align-items:center;gap:5px;border:0;border-radius:999px;padding:5px 10px;background:var(--surface);box-shadow:var(--out-sm);font-size:10.5px;font-weight:650;white-space:nowrap}
 .scene.active{box-shadow:var(--in-sm);color:var(--accent)}
-.scene .del{font-size:12px;color:var(--ink3);padding:0 1px}
+.scene .del{font-size:11px;color:var(--ink3);padding:0 1px}
 .scene.add{color:var(--ink2)}
 
 /* bus */
@@ -106,53 +110,53 @@ body.simple-mode .scene.add,body.simple-mode .panel-moves,body.simple-mode .aler
 .route-title p{margin:3px 0 0;font-size:11.5px;color:var(--ink3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .icon-btn{width:36px;height:36px;flex:none;border:0;border-radius:50%;background:var(--surface);box-shadow:var(--out-sm);color:var(--ink2);display:grid;place-items:center}
 .icon-btn:active{box-shadow:var(--in-sm)} .icon-btn.loading svg{animation:spin .9s linear infinite} @keyframes spin{to{transform:rotate(360deg)}}
-.service-tabs{display:flex;gap:6px;flex-wrap:wrap;margin:-4px 0 8px}
-.service-tabs button{border:0;border-radius:999px;padding:5px 11px;background:var(--surface);box-shadow:var(--out-xs);font-size:10.5px;font-weight:700;color:var(--ink3)}
+.service-tabs{display:flex;gap:5px;flex-wrap:wrap;margin:-2px 0 5px}
+.service-tabs button{border:0;border-radius:999px;padding:4px 9px;background:var(--surface);box-shadow:var(--out-xs);font-size:10px;font-weight:700;color:var(--ink3)}
 .service-tabs button[aria-pressed="true"]{box-shadow:var(--in-sm);color:var(--accent)}
-.route-news{display:flex;align-items:center;gap:6px;margin:-2px 0 8px;padding:6px 8px;border-radius:12px;background:var(--surface);box-shadow:var(--out-xs)}
-.route-news-main{flex:1;min-width:0;display:flex;align-items:center;gap:6px;text-decoration:none;color:var(--ink);font-size:10.5px}
-.route-news-ico{font-size:12px;flex:none}.route-news-title{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.route-news-more{flex:none;border:0;border-radius:999px;padding:3px 8px;background:var(--surface);box-shadow:var(--out-xs);color:var(--accent);font-size:9.5px;font-weight:700}
-.route-news-more[aria-expanded="true"]{box-shadow:var(--in-sm)}
-.route-news-list{margin:-4px 0 8px;padding:6px 8px;border-radius:12px;background:var(--surface);box-shadow:var(--in-sm);display:flex;flex-direction:column;gap:4px}
+.service-tabs button.service-news{color:var(--amber);box-shadow:var(--out-xs),inset 0 0 0 1px rgba(217,138,0,.28)}
+.service-tabs button.service-news[aria-pressed="true"]{box-shadow:var(--in-sm),inset 0 0 0 1px rgba(217,138,0,.28);color:var(--amber)}
+.route-news-list{margin:-1px 0 6px;padding:6px 8px;border-radius:11px;background:var(--surface);box-shadow:var(--in-sm);display:flex;flex-direction:column;gap:4px}
 .route-news-list a{display:flex;gap:6px;color:var(--ink);text-decoration:none;font-size:10.5px;line-height:1.4}
 .route-news-list .rn-ref{flex:none;font-size:9px;color:var(--ink3);font-variant-numeric:tabular-nums}
 .route-news-list .rn-title{flex:1;min-width:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .route-news-credit{font-size:9px;color:var(--ink3);line-height:1.5}.route-news-credit a{color:var(--accent);text-decoration:none}
-.segmented{position:relative;display:grid;grid-template-columns:1fr 1fr;background:var(--surface);box-shadow:var(--in-sm);border-radius:14px;padding:4px;margin-bottom:10px}
-.seg-thumb{position:absolute;top:4px;left:4px;width:calc(50% - 4px);height:calc(100% - 8px);border-radius:11px;background:var(--surface);box-shadow:var(--out-xs);transition:transform .3s cubic-bezier(.32,.72,0,1)}
+.segmented{position:relative;display:grid;grid-template-columns:1fr 1fr;background:var(--surface);box-shadow:var(--in-sm);border-radius:12px;padding:3px;margin-bottom:6px}
+.seg-thumb{position:absolute;top:3px;left:3px;width:calc(50% - 3px);height:calc(100% - 6px);border-radius:9px;background:var(--surface);box-shadow:var(--out-xs);transition:transform .3s cubic-bezier(.32,.72,0,1)}
 .segmented[data-active="I"] .seg-thumb{transform:translateX(100%)}
-.segmented button{position:relative;z-index:1;border:0;background:none;padding:8px 0;font-size:12.5px;font-weight:650;color:var(--ink3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.segmented button{position:relative;z-index:1;border:0;background:none;padding:6px 0;font-size:11.5px;font-weight:650;color:var(--ink3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .segmented button[aria-selected="true"]{color:var(--accent)}
-.stop-row{display:flex;gap:8px;align-items:stretch;margin-bottom:10px}
-.stop-btn{flex:1;min-width:0;display:flex;align-items:center;gap:10px;text-align:left;padding:9px 11px;border:0;border-radius:16px;background:var(--surface);box-shadow:var(--out-sm)}
+.stop-row{display:flex;gap:6px;align-items:stretch;margin-bottom:6px}
+.stop-btn{flex:1;min-width:0;display:flex;align-items:center;gap:8px;text-align:left;padding:6px 10px;border:0;border-radius:13px;background:var(--surface);box-shadow:var(--out-sm)}
 .stop-btn:active{box-shadow:var(--in-sm);transform:none}
-.stop-pin{width:30px;height:30px;flex:none;border-radius:50%;display:grid;place-items:center;background:var(--surface);box-shadow:var(--out-xs);color:var(--accent)}
-.stop-text{flex:1;min-width:0}.stop-text small{display:block;font-size:10px;color:var(--ink3);margin-bottom:1px}
-.stop-text strong{display:block;font-size:14px;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.chev{color:var(--ink3);font-size:21px}.loc-main{width:44px;height:auto;border-radius:14px;font-size:16px}
+.stop-pin{width:26px;height:26px;flex:none;border-radius:50%;display:grid;place-items:center;background:var(--surface);box-shadow:var(--out-xs);color:var(--accent)}
+.stop-pin svg{width:15px;height:15px}
+.stop-text{flex:1;min-width:0}.stop-text small{display:block;font-size:9px;color:var(--ink3);margin-bottom:0}
+.stop-text strong{display:block;font-size:13px;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chev{color:var(--ink3);font-size:19px}.loc-main{width:40px;height:auto;border-radius:12px;font-size:15px}
 
 /* integrated ride panel */
-.eta-area{min-height:92px}
-.ride-panel{border-radius:18px;padding:11px;background:var(--surface);box-shadow:var(--in-sm);display:flex;align-items:center;justify-content:space-between;gap:10px}
+.eta-area{min-height:64px}
+.ride-panel{border-radius:15px;padding:9px;background:var(--surface);box-shadow:var(--in-sm);display:flex;align-items:center;justify-content:space-between;gap:8px}
 .ride-panel.due{box-shadow:var(--in-sm),inset 0 0 0 1px rgba(59,111,224,.42)}
 .ride-main{min-width:0;flex:1;display:flex;flex-direction:column;gap:5px}
 .ride-line{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}
-.ride-state{font-size:10px;font-weight:750;padding:4px 9px;border-radius:999px;background:var(--surface);box-shadow:var(--out-xs);color:var(--ink2);white-space:nowrap;align-self:center}
-.ride-count{font-size:34px;font-weight:750;line-height:1;color:var(--accent);font-variant-numeric:tabular-nums;white-space:nowrap}
+.ride-state{font-size:11px;font-weight:650;color:var(--ink2);white-space:nowrap;align-self:center}
+.leave-card .ride-state{background:none;box-shadow:none;padding:0}
+.ride-count{font-size:32px;font-weight:750;line-height:1;color:var(--accent);font-variant-numeric:tabular-nums;white-space:nowrap}
 .ride-unit{font-size:11px;font-weight:650;color:var(--ink3)}
 .ride-clock{font-size:11.5px;color:var(--ink2);font-variant-numeric:tabular-nums;white-space:nowrap}
 .ride-tags{display:inline-flex;gap:4px;flex-wrap:wrap;align-self:center}
 .ride-panel.near .ride-count{color:var(--amber)} .ride-panel.soon .ride-count,.ride-panel.due .ride-count{color:var(--accent)}
 .ride-panel.near .ride-state{color:var(--amber);background:rgba(217,138,0,.14)}
 .ride-panel.soon .ride-state,.ride-panel.due .ride-state{color:var(--accent);background:rgba(59,111,224,.14)}
+.leave-card .ride-panel.near .ride-state,.leave-card .ride-panel.soon .ride-state,.leave-card .ride-panel.due .ride-state{background:none;padding:0;box-shadow:none}
 .ride-note{font-size:11px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;font-variant-numeric:tabular-nums}
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 .tag{font-size:9.5px;font-weight:700;padding:2px 7px;border-radius:999px;background:rgba(217,138,0,.14);color:var(--amber)}
 .ride-status{margin:10px 2px 0;font-size:11px;color:var(--ink3);line-height:1.5}
 .link-btn{border:0;background:none;color:var(--accent);font-size:11px;font-weight:700;padding:0 2px;text-decoration:underline}
 button,a,input,label,[role="button"]{touch-action:manipulation}
-.ride-rows{margin-top:8px}.ride-row{display:flex;align-items:center;gap:6px;padding:7px 8px;font-size:12px;border-bottom:1px solid var(--line);border-radius:10px;flex-wrap:wrap}
+.ride-rows{margin-top:6px}.ride-row{display:flex;align-items:center;gap:6px;padding:5px 8px;font-size:11.5px;border-bottom:1px solid var(--line);border-radius:9px;flex-wrap:wrap}
 .ride-row:last-child{border-bottom:0}.ride-row .t{color:var(--ink3);font-variant-numeric:tabular-nums}
 .ride-row.selected{background:var(--surface);box-shadow:var(--in-sm)}.ride-row.selected .m{color:var(--amber)}.ride-row.selected .t{color:var(--accent)}
 .ride-row .m{color:var(--amber);font-size:15px;font-weight:800;font-variant-numeric:tabular-nums}.ride-row .mu{font-size:10px;font-weight:500;color:var(--ink3)}
@@ -161,14 +165,16 @@ button,a,input,label,[role="button"]{touch-action:manipulation}
 .alert-bar [data-action="stop-alert"]{margin-left:0;padding:13px 24px;font-size:15px}
 .alert-bar[hidden]{display:none}
 .alert-bar.floating{position:fixed;top:calc(8px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:70;width:max-content;max-width:94vw;box-shadow:0 10px 30px rgba(0,0,0,.25),inset 3px 0 0 var(--danger)}
-.leave-bar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-top:8px;padding-top:8px;border-top:1px solid var(--line)}
+.leave-bar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-top:6px;padding-top:6px;border-top:1px solid var(--line)}
 .notify-toggle{border:0;border-radius:999px;padding:7px 11px;white-space:nowrap;background:var(--surface);box-shadow:var(--out-sm);color:var(--amber);font-size:11.5px;font-weight:800}
+.card-head .notify-toggle{padding:5px 9px;font-size:10.5px}
+.leave-card .panel-moves{margin-left:auto}
 .notify-toggle[aria-pressed="true"]{box-shadow:var(--in-sm);background:rgba(168,106,0,.12)}
 .leave-walk{display:flex;align-items:center;gap:8px;font-size:11.5px;color:var(--ink2)}
 .stepper{display:inline-flex;align-items:center;gap:5px;padding:4px;border-radius:12px;background:var(--surface);box-shadow:var(--in-sm);font-variant-numeric:tabular-nums}
 .stepper button{width:25px;height:25px;border:0;border-radius:9px;background:var(--surface);box-shadow:var(--out-xs);font-size:15px;display:grid;place-items:center}
 .stepper button:active{box-shadow:var(--in-sm)} .stepper strong{min-width:12px;text-align:center;font-size:13px}.stepper span{font-size:10px;color:var(--ink3);margin-right:4px}
-.alert-config{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:7px;font-size:11px;color:var(--ink3)}
+.alert-config{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:5px;font-size:10.5px;color:var(--ink3)}
 .alert-config label{display:inline-flex;align-items:center;gap:6px}
 .alert-config select{border:0;border-radius:999px;padding:6px 10px;background:var(--surface);box-shadow:var(--out-xs);color:var(--ink);font-size:11px;font-weight:650;-webkit-appearance:none}
 .lead-presets{display:inline-flex;align-items:center;gap:5px}.lead-presets button{border:0;border-radius:999px;padding:6px 9px;background:var(--surface);box-shadow:var(--out-xs);color:var(--ink2);font-size:11px;font-weight:650}
@@ -179,7 +185,7 @@ button,a,input,label,[role="button"]{touch-action:manipulation}
 .preset-save{width:100%;border:0;border-radius:14px;padding:12px;background:var(--surface);box-shadow:var(--out-sm);color:var(--accent);font-size:13px;font-weight:750}
 .preset-save:active{box-shadow:var(--in-sm)}
 .preset-note{font-size:10px;color:var(--ink3);line-height:1.5;margin:9px 0 0}
-.eta-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:8px;padding-top:7px;border-top:1px solid var(--line);font-size:10.5px;color:var(--ink3)}
+.eta-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:6px;padding-top:5px;border-top:1px solid var(--line);font-size:10px;color:var(--ink3)}
 .auto-tag{display:inline-flex;align-items:center;gap:5px}.auto-tag i{width:5px;height:5px;border-radius:50%;background:var(--green);animation:fade 2.4s infinite}@keyframes fade{50%{opacity:.3}}
 
 /* weather */
@@ -193,16 +199,16 @@ button,a,input,label,[role="button"]{touch-action:manipulation}
 .wx-cur{font-size:28px;font-weight:700;font-variant-numeric:tabular-nums}.wx-cur sup{font-size:10px;color:var(--ink2);margin-left:2px;vertical-align:10px}
 .wx-range{font-size:22px;font-weight:750;letter-spacing:-.02em;font-variant-numeric:tabular-nums;margin-bottom:3px}
 .wx-umbrella{font-size:11px;color:var(--ink2);margin-bottom:6px;min-height:14px}
-.wx-hours-title{display:flex;align-items:center;gap:5px;flex-wrap:wrap;font-size:10px;color:var(--ink3);margin:0 0 5px 2px}
+.wx-hours-title{display:flex;align-items:center;gap:5px;flex-wrap:wrap;font-size:9.5px;color:var(--ink3);margin:0 0 4px 2px}
 .wx-hours-title a{color:var(--accent);text-decoration:none}
 .hourly-step{display:inline-flex;align-items:center;gap:4px}
 .hourly-step select{border:0;border-radius:999px;padding:4px 8px;background:var(--surface);box-shadow:var(--out-xs);color:var(--accent);font-size:10px;font-weight:700;-webkit-appearance:none}
-.wx-rain-sources{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 6px 2px}
-.rain-src{font-size:9.5px;color:var(--ink3);padding:3px 7px;border-radius:999px;background:var(--surface);box-shadow:var(--out-xs)}
+.wx-rain-sources{display:flex;gap:5px;flex-wrap:wrap;margin:0 0 4px 2px}
+.rain-src{font-size:9px;color:var(--ink3);padding:2px 6px;border-radius:999px;background:var(--surface);box-shadow:var(--out-xs)}
 .rain-src b{color:var(--accent)}.rain-src em{font-style:normal;color:var(--amber);font-weight:800;font-variant-numeric:tabular-nums}
-.wx-hours{display:flex;gap:5px;overflow-x:auto;padding:2px 0 4px;margin:0 -2px;scrollbar-width:none}
+.wx-hours{display:flex;gap:4px;overflow-x:auto;padding:2px 0 3px;margin:0 -2px;scrollbar-width:none}
 .wx-hours::-webkit-scrollbar{display:none}
-.hour{flex:0 0 44px;border-radius:12px;padding:5px 2px;background:var(--surface);box-shadow:var(--out-sm);display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center}
+.hour{flex:0 0 40px;border-radius:11px;padding:4px 2px;background:var(--surface);box-shadow:var(--out-sm);display:flex;flex-direction:column;align-items:center;gap:1px;text-align:center}
 .hour .ht{font-size:9px;color:var(--ink3);font-variant-numeric:tabular-nums}
 .hour .hi{font-size:15px;line-height:1.1}.hour .hp{font-size:9px;color:var(--blue);font-weight:700;font-variant-numeric:tabular-nums}
 .hour .hc{font-size:10px;font-weight:700;font-variant-numeric:tabular-nums}.hour-empty{font-size:11px;color:var(--ink3);padding:8px 2px}
@@ -300,13 +306,6 @@ button,a,input,label,[role="button"]{touch-action:manipulation}
         <a class="icon-btn app-open" id="busAppLink" href="https://search.kmb.hk/KMBWebSite?action=routesearch&amp;lang=zh-hk&amp;route=1" target="_blank" rel="noopener" aria-label="開啟九巴官方路線頁" title="開啟九巴官方路線頁">↗</a>
       </div>
       <div class="service-tabs" id="serviceTabs" hidden></div>
-      <div class="route-news" id="routeNews" hidden>
-        <a class="route-news-main" id="routeNewsMain" href="#" target="_blank" rel="noopener">
-          <span class="route-news-ico" aria-hidden="true">📢</span>
-          <span class="route-news-title" id="routeNewsTitle"></span>
-        </a>
-        <button class="route-news-more" id="routeNewsMore" type="button" aria-expanded="false" hidden>+0</button>
-      </div>
       <div class="route-news-list" id="routeNewsList" hidden></div>
       <div class="segmented" id="dirTabs" role="tablist" aria-label="行車方向" data-active="O">
         <span class="seg-thumb" aria-hidden="true"></span>
@@ -322,18 +321,21 @@ button,a,input,label,[role="button"]{touch-action:manipulation}
         <button class="icon-btn loc-main" id="locMainBtn" type="button" aria-label="用位置尋找最近車站" title="用位置尋找最近車站">📍</button>
       </div>
       <div id="etaArea" class="eta-area" aria-live="off"></div>
-      <div class="eta-foot"><span id="etaUpdated">—</span><span class="auto-tag"><i></i>自動更新 · <button class="link-btn" id="calendarBtn" type="button">📅 加入行事曆</button></span></div>
+      <div class="eta-foot"><span id="etaUpdated">—</span><span class="auto-tag"><i></i>自動更新</span></div>
     </section>
 
-    <section class="card" id="panelLeave" data-panel="leave" aria-labelledby="leaveTitle">
+    <section class="card leave-card" id="panelLeave" data-panel="leave" aria-labelledby="leaveTitle">
       <div class="card-head">
         <div class="head-ico" aria-hidden="true">🚪</div>
         <h2 id="leaveTitle">出門通知</h2>
+        <button class="info-btn" id="leaveHelpBtn" type="button" aria-expanded="false" aria-controls="leaveHelp" aria-label="出門通知使用說明" title="使用說明">i</button>
         <div class="panel-moves" aria-label="排列出門通知">
           <button class="panel-move-btn" type="button" data-move-panel="leave" data-dir="up" aria-label="將出門通知上移">↑</button>
           <button class="panel-move-btn" type="button" data-move-panel="leave" data-dir="down" aria-label="將出門通知下移">↓</button>
         </div>
+        <button class="notify-toggle" id="notifyBtn" type="button" aria-pressed="false">出門通知：關</button>
       </div>
+      <div class="leave-help" id="leaveHelp" hidden>按右上角「出門通知」開關啟動；黃色 MM:SS 倒數到 00:00 就會提示出門。停止提示或再按開關即可關閉。</div>
       <div id="leaveArea" class="ride-area" aria-live="off"></div>
       <div class="leave-bar">
         <div class="leave-walk" id="leaveWalk">
@@ -344,7 +346,6 @@ button,a,input,label,[role="button"]{touch-action:manipulation}
             <button type="button" id="walkPlus" aria-label="增加一分鐘">＋</button>
           </div>
         </div>
-        <button class="notify-toggle" id="notifyBtn" type="button" aria-pressed="false">出門通知：關</button>
       </div>
       <div class="alert-config">
         <label>提示次數
@@ -390,11 +391,11 @@ button,a,input,label,[role="button"]{touch-action:manipulation}
     <section class="card wx-hourly-card" id="panelHourly" data-panel="hourly" aria-labelledby="wxHourlyTitle">
       <div class="card-head">
         <div class="head-ico wx-ico" aria-hidden="true">🕒</div>
-        <h2 id="wxHourlyTitle">未來 24 小時</h2>
+        <h2 id="wxHourlyTitle">未來24小時下雨機會/氣溫</h2>
         <span class="head-note" id="wxHourlyNote">24 小時</span>
-        <div class="panel-moves" aria-label="排列未來 24 小時">
-          <button class="panel-move-btn" type="button" data-move-panel="hourly" data-dir="up" aria-label="將未來 24 小時上移">↑</button>
-          <button class="panel-move-btn" type="button" data-move-panel="hourly" data-dir="down" aria-label="將未來 24 小時下移">↓</button>
+        <div class="panel-moves" aria-label="排列未來24小時下雨機會/氣溫">
+          <button class="panel-move-btn" type="button" data-move-panel="hourly" data-dir="up" aria-label="將未來24小時下雨機會/氣溫上移">↑</button>
+          <button class="panel-move-btn" type="button" data-move-panel="hourly" data-dir="down" aria-label="將未來24小時下雨機會/氣溫下移">↓</button>
         </div>
       </div>
       <div class="wx-rain-sources" aria-label="下雨機會來源"><span class="rain-src"><b>天文台</b> 今日 <em id="hkoRain">--</em></span><span class="rain-src"><b>Open-Meteo</b> 現在 <em id="omRain">--</em></span></div>
@@ -474,7 +475,7 @@ button,a,input,label,[role="button"]{touch-action:manipulation}
 <noscript><p style="text-align:center;padding:24px">請開啟 JavaScript 以查看實時班次及天氣。</p></noscript>
 <script>
 'use strict';
-const VERSION='1.0.38';
+const VERSION='1.0.39';
 /* ===== config ===== */
 const API = {
   routes: 'https://data.etabus.gov.hk/v1/transport/kmb/route/',
@@ -556,6 +557,8 @@ function nearestDistrict(pos) {
 }
 
 /* ===== state ===== */
+const DEFAULT_PANEL_ORDER=['hourly','bus','leave','weather','news'];
+const OLD_PANEL_ORDER=['bus','leave','weather','hourly','news'];
 const state = {
   route:'1', bound:'O', serviceType:'1',
   routeList:[], routeAt:0, stopMap:{}, stopMapReady:false,
@@ -564,7 +567,7 @@ const state = {
   userPos:null, walkMin:5, walkPresets:[5,10,15,20],
   favRoutes:[], favStops:[], recentRoutes:[], scenes:[], activeScene:null,
   theme:'auto', simpleMode:false, weather:null, hourly:null, weatherLoc:'auto', hourlyStep:3,
-  panelOrder:['bus','leave','weather','hourly','news'], newsVisible:false, news:null,
+  panelOrder:DEFAULT_PANEL_ORDER.slice(), newsVisible:false, news:null,
   routeNews:{}, routeNewsOpen:false,
   alertOn:false, alertMax:0, alertCount:0, audioCtx:null, alertAudio:null, alertPool:[], alertIndex:0, audioUnlocked:false, dueSince:0, alertSuppressedTarget:null, wakeLock:null, wakeLockWanted:true, notifyEnabled:false, leaveNotifiedTarget:null,
   bgAudioOn:false, bgAudioEl:null, bgAuto:false, bgAutoStarted:false, bgMetaKey:'', bgMetaIcon:'', tabId:(Math.random().toString(36).slice(2)+Date.now().toString(36)), arrivalPhase:false, arrivalPhaseTarget:null,
@@ -578,7 +581,7 @@ function routeKey() { return `${state.route}|${state.bound}|${state.serviceType}
 /* ===== prefs / migration ===== */
 const PANEL_IDS=['bus','leave','weather','hourly','news'];
 function normalizePanelOrder(order) {
-  const base=Array.isArray(order)?order.filter(id=>PANEL_IDS.includes(id)):['bus','leave','weather','hourly','news'];
+  const base=Array.isArray(order)?order.filter(id=>PANEL_IDS.includes(id)):DEFAULT_PANEL_ORDER.slice();
   if (!base.includes('leave')) { const i=base.indexOf('bus'); base.splice(i>=0?i+1:0,0,'leave'); }
   const out=[];
   for (const id of base) if (!out.includes(id)) out.push(id);
@@ -606,7 +609,7 @@ function movePanel(id,dir) {
   if (j<0||j>=order.length) return;
   [order[i],order[j]]=[order[j],order[i]];
   applyPanelOrder(order,true);
-  const name=id==='bus'?'巴士到站':id==='leave'?'出門通知':id==='weather'?'香港天氣':id==='hourly'?'未來 24 小時':'最新消息';
+  const name=id==='bus'?'巴士到站':id==='leave'?'出門通知':id==='weather'?'香港天氣':id==='hourly'?'未來24小時下雨機會/氣溫':'最新消息';
   toast(`${name}已${dir==='up'?'上移':'下移'}`);
 }
 function purgeLegacyPrefs() {
@@ -640,7 +643,9 @@ function loadPrefs() {
   state.theme=localStorage.getItem(KEYS.theme)||'auto';
   if (!['auto','light','dark'].includes(state.theme)) state.theme='auto';
   const po=readJSON(KEYS.panelOrder,null);
-  state.panelOrder=normalizePanelOrder(po);
+  const normalizedOrder=normalizePanelOrder(po);
+  state.panelOrder=(!po || JSON.stringify(normalizedOrder)===JSON.stringify(OLD_PANEL_ORDER))?DEFAULT_PANEL_ORDER.slice():normalizedOrder;
+  if (JSON.stringify(state.panelOrder)!==JSON.stringify(normalizedOrder)) writeJSON(KEYS.panelOrder,state.panelOrder);
   state.notifyEnabled=false;
   state.bgAuto=readJSON(KEYS.bgAuto,false)===true;
   state.simpleMode=readJSON(KEYS.simpleMode,false)===true;
@@ -699,6 +704,7 @@ function applySimpleMode() {
   document.body.classList.toggle('simple-mode',!!state.simpleMode);
   const b=$('#simpleBtn');
   if (b) { b.setAttribute('aria-pressed',String(!!state.simpleMode)); b.textContent=state.simpleMode?'詳':'簡'; }
+  renderServiceTabs();
 }
 function toggleSimpleMode() {
   state.simpleMode=!state.simpleMode;
@@ -936,12 +942,6 @@ function renderBus() {
   $('[data-bound="O"]',tabs).textContent=o?`往 ${o.dest_tc}`:'去程';
   $('[data-bound="I"]',tabs).textContent=i?`往 ${i.dest_tc}`:'回程';
   $$('button',tabs).forEach(b=>b.setAttribute('aria-selected',String(b.dataset.bound===state.bound)));
-  const st=$('#serviceTabs'); st.hidden=types.length<2;
-  st.innerHTML=types.map(t=>{
-    const r=routeOptions().find(x=>x.bound===state.bound&&String(x.service_type)===t);
-    const detail=r&&r.orig_tc?`服務 ${t}：${r.orig_tc} → ${r.dest_tc}`:`服務 ${t}`;
-    return `<button type="button" data-service="${esc(t)}" aria-pressed="${t===state.serviceType}" title="${esc(detail)}" aria-label="${esc(detail)}">服務 ${esc(t)}</button>`;
-  }).join('');
   const s=currentStop();
   let name=s?s.name:'選擇車站';
   if (s && state.userPos && s.lat!=null) name+=` · ${fmtDistance(haversine(state.userPos,s))}`;
@@ -997,19 +997,28 @@ function routeNewsRank(ref) {
 function routeAnnounceURL(file) {
   return 'https://search.kmb.hk/KMBWebSite/AnnouncementPicture.ashx?url='+encodeURIComponent(file||'');
 }
+function routeNewsItems() { return (state.routeNews[routeNewsKey()]||{}).items||[]; }
+function renderServiceTabs() {
+  const st=$('#serviceTabs'); if(!st) return;
+  const types=Array.from(new Set(routeOptions().filter(r=>r.bound===state.bound).map(r=>String(r.service_type||'1')))).sort((a,b)=>Number(a)-Number(b));
+  const items=routeNewsItems();
+  const showNews=items.length>0 && !document.body.classList.contains('simple-mode');
+  st.hidden=types.length<2 && !showNews;
+  const serviceButtons=types.map(t=>{
+    const r=routeOptions().find(x=>x.bound===state.bound&&String(x.service_type)===t);
+    const detail=r&&r.orig_tc?`服務 ${t}：${r.orig_tc} → ${r.dest_tc}`:`服務 ${t}`;
+    return `<button type="button" data-service="${esc(t)}" aria-pressed="${t===state.serviceType}" title="${esc(detail)}" aria-label="${esc(detail)}">服務 ${esc(t)}</button>`;
+  }).join('');
+  const newsButton=showNews
+    ? `<button type="button" class="service-news" data-route-news="1" aria-pressed="${state.routeNewsOpen}" title="${esc(items[0].title)}" aria-label="${esc(`九巴路線消息：${items[0].title}${items.length>1?`，另有 ${items.length-1} 則`:''}`)}">📢 消息${items.length>1?` +${items.length-1}`:''}</button>`
+    : '';
+  st.innerHTML=serviceButtons+newsButton;
+}
 function renderRouteNews() {
-  const wrap=$('#routeNews'), list=$('#routeNewsList'); if(!wrap||!list) return;
-  const items=(state.routeNews[routeNewsKey()]||{}).items||[];
-  if (!items.length) { wrap.hidden=true; list.hidden=true; return; }
-  wrap.hidden=false;
-  const first=items[0], main=$('#routeNewsMain');
-  main.href=routeAnnounceURL(first.file);
-  main.title=`${first.title}（九巴官方路線消息）`;
-  $('#routeNewsTitle').textContent=first.title;
-  const more=$('#routeNewsMore');
-  more.hidden=items.length<2;
-  more.textContent=state.routeNewsOpen?'收起':`+${items.length-1}`;
-  more.setAttribute('aria-expanded',String(state.routeNewsOpen));
+  const list=$('#routeNewsList'); if(!list) return;
+  renderServiceTabs();
+  const items=routeNewsItems();
+  if (!items.length) { list.hidden=true; return; }
   list.hidden=!state.routeNewsOpen;
   if (state.routeNewsOpen) {
     list.innerHTML=items.slice(0,6).map(i=>`<a href="${esc(routeAnnounceURL(i.file))}" target="_blank" rel="noopener"><span class="rn-ref">${esc(i.ref)}</span><span class="rn-title">${esc(i.title)}</span></a>`).join('')
@@ -1162,7 +1171,7 @@ function renderEta() {
   const rows=(state.etas.length)
     ? `<div class="ride-rows" role="group" aria-label="所有班次">${state.etas.map((e,i)=>`<div class="ride-row${i===state.selectedBus?' selected':''}" role="button" tabindex="0" data-eta-pick="${i}" aria-pressed="${i===state.selectedBus}"><span class="m" data-eta-row="${e.t}">--</span><span class="mu">分鐘</span><span class="t">(${timeOf(e.t)})</span>${i===0?'<span class="tag">下一班</span>':''}${e.rmk?`<span class="tag">${esc(e.rmk)}</span>`:''}</div>`).join('')}</div>`
     : '';
-  $('#leaveArea').innerHTML=`<div class="ride-panel" id="ridePanel"><div class="ride-main"><div class="ride-line"><span class="ride-state" id="leaveState">🚪 出門</span><strong class="ride-count" id="leaveCountdown">--:--</strong><span class="ride-unit" id="leaveUnit">分鐘</span><span class="ride-clock" id="leaveClock">—</span><span class="ride-tags" id="leaveTags">${tags}</span></div><span class="ride-note" id="leaveSub">—</span></div></div><span class="sr-only" id="leaveA11y" aria-live="polite"></span>`;
+  $('#leaveArea').innerHTML=`<div class="ride-panel" id="ridePanel"><div class="ride-main"><div class="ride-line"><strong class="ride-count" id="leaveCountdown">--:--</strong><span class="ride-state" id="leaveState">後出門：</span><span class="ride-clock" id="leaveClock">—</span><span class="ride-tags" id="leaveTags">${tags}</span></div><span class="ride-note" id="leaveSub">—</span></div></div><span class="sr-only" id="leaveA11y" aria-live="polite"></span>`;
   $('#etaArea').innerHTML=`${etaStatusHTML()}${rows}`;
   $('#alertBar').hidden=!state.alertOn;
   $('#etaUpdated').textContent=state.etaFetchedAt
@@ -1261,7 +1270,7 @@ function tickLeave() {
     }
   }
   count.textContent=digits;
-  if (stateEl) stateEl.textContent=({wait:'🚪 待班次',prep:'🚪 準備',leave:'🚪 出門',arrive:'🚌 到站',arrived:'🚌 已到站'})[phase];
+  if (stateEl) stateEl.textContent=({wait:'後出門：',prep:'後出發：',leave:'後出門：',arrive:'後到站：',arrived:'已到站'})[phase];
   if (unitEl) unitEl.textContent=(phase==='wait'||phase==='arrived')?'':'分鐘';
   if (clockEl) clockEl.textContent=clock;
   if (note) note.textContent=info.sub;
@@ -1271,30 +1280,6 @@ function tickLeave() {
 function adjustWalk(delta) {
   const next=clampWalk(state.walkMin+delta); if(next===state.walkMin) return;
   state.walkMin=next; writeJSON(KEYS.walk,next); renderLeave(); autoNotifyOn();
-}
-function icsText(v) { return String(v||'').replace(/\\/g,'\\\\').replace(/;/g,'\\;').replace(/,/g,'\\,').replace(/\r?\n/g,'\\n'); }
-function addCalendarReminder() {
-  const info=leaveInfo();
-  if (info.target==null||!Number.isFinite(info.target)) { toast('尚未有班次時間'); return; }
-  const fmt=(d)=>d.toISOString().replace(/[-:]/g,'').replace(/\.\d{3}/,'');
-  const start=new Date(info.target), end=new Date(info.target+5*60000);
-  const dest=getRouteInfo().dest_tc||'';
-  const lines=[
-    'BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//HK Bus//TW','CALSCALE:GREGORIAN',
-    'BEGIN:VEVENT','UID:'+Date.now()+'@hkbus','DTSTAMP:'+fmt(new Date()),
-    'DTSTART:'+fmt(start),'DTEND:'+fmt(end),
-    'SUMMARY:'+icsText(`出門口 · ${state.route}${dest?' 往 '+dest:''}`),
-    'DESCRIPTION:'+icsText(info.sub),
-    'BEGIN:VALARM','TRIGGER:-PT1M','ACTION:DISPLAY','DESCRIPTION:'+icsText('出門口時間將至'),
-    'END:VALARM','END:VEVENT','END:VCALENDAR'
-  ];
-  try {
-    const blob=new Blob([lines.join('\r\n')],{type:'text/calendar;charset=utf-8'});
-    const url=URL.createObjectURL(blob), a=document.createElement('a');
-    a.href=url; a.download='hkbus-reminder.ics'; document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(()=>URL.revokeObjectURL(url),1000);
-    toast('已下載行事曆提醒（提前 1 分鐘）');
-  } catch { toast('無法建立行事曆檔案'); }
 }
 /* ===== persistent leave alert ===== */
 function ensureAudio() {
@@ -1825,9 +1810,13 @@ function bindEvents() {
     writeJSON(KEYS.hourlyStep,state.hourlyStep); renderHourly(); toast(`逐小時預報：每 ${state.hourlyStep} 小時`);
   });
   $('#newsToggle').addEventListener('click',toggleNews);
-  $('#routeNewsMore').addEventListener('click',toggleRouteNews);
   $('#wakeBtn').addEventListener('click',toggleWakeLock);
   $('#notifyBtn').addEventListener('click',toggleNotify);
+  $('#leaveHelpBtn').addEventListener('click',()=>{
+    const help=$('#leaveHelp'), btn=$('#leaveHelpBtn');
+    help.hidden=!help.hidden;
+    btn.setAttribute('aria-expanded',String(!help.hidden));
+  });
   $('#bgAudioBtn').addEventListener('click',toggleBgAudio);
   document.addEventListener('visibilitychange',()=>{
     // 鎖屏／背景化時唔新開音訊，避免建立第二個 session 畀 iOS 交去其他分頁
@@ -1858,7 +1847,12 @@ function bindEvents() {
     if (sc) applyScene(sc.dataset.scene);
   });
   $('#dirTabs').addEventListener('click',(e)=>{ const b=e.target.closest('[data-bound]'); if(b) setBound(b.dataset.bound); });
-  $('#serviceTabs').addEventListener('click',(e)=>{ const b=e.target.closest('[data-service]'); if(b) setServiceType(b.dataset.service); });
+  $('#serviceTabs').addEventListener('click',(e)=>{
+    const news=e.target.closest('[data-route-news]');
+    if (news) { toggleRouteNews(); return; }
+    const b=e.target.closest('[data-service]');
+    if (b) setServiceType(b.dataset.service);
+  });
   $('#walkMinus').addEventListener('click',()=>adjustWalk(-1));
   $('#walkPlus').addEventListener('click',()=>adjustWalk(1));
   $('#walkEditBtn').addEventListener('click',openWalkSheet);
@@ -1873,7 +1867,6 @@ function bindEvents() {
     const n=Number(b.dataset.walk); if(!Number.isFinite(n)) return;
     state.walkMin=clampWalk(n); writeJSON(KEYS.walk,state.walkMin); renderLeave(); autoNotifyOn();
   }));
-  $('#calendarBtn').addEventListener('click',addCalendarReminder);
   $('#etaArea').addEventListener('click',(e)=>{
     const pick=e.target.closest('[data-eta-pick]');
     if (pick) { state.selectedBus=Number(pick.dataset.etaPick)||0; renderEta(); tickEtas(); tickLeave(); return; }
