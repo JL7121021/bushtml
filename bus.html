@@ -92,6 +92,7 @@ body.simple-mode .scene.add,body.simple-mode .panel-moves,body.simple-mode .aler
 .test-status b{color:var(--accent)}
 .test-actions{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .test-actions .util-btn{flex:none;min-width:0;padding:7px 10px;font-size:10.5px}
+.test-actions .util-btn.danger{color:var(--ink2)}
 .test-delay{display:inline-flex;align-items:center;gap:4px;font-size:10px;color:var(--ink3)}
 .test-delay select{border:0;border-radius:999px;padding:7px 9px;background:var(--surface);box-shadow:var(--out-xs);color:var(--accent);font-size:10.5px;font-weight:700;-webkit-appearance:none}
 .test-running{display:flex;align-items:baseline;gap:8px;margin-top:7px;font-size:10.5px;color:var(--ink3)}
@@ -363,6 +364,7 @@ button,a,input,label,[role="button"]{touch-action:manipulation}
         </div>
         <button class="island-toggle" id="islandBtn" type="button" aria-pressed="false" title="用靜音背景音訊保持動態島／鎖屏資訊">動態島：關</button>
       </div>
+      <button class="util-btn" id="alertStopBtn" type="button" hidden aria-pressed="false" style="flex:1;min-width:100%;margin-top:6px;padding:13px;font-size:15px;background:var(--accent);color:#241600">🔇 停止提示</button>
       <div class="alert-config">
         <label>提示次數
           <select id="alertRepeat" aria-label="提示次數">
@@ -449,6 +451,7 @@ button,a,input,label,[role="button"]{touch-action:manipulation}
         <button class="util-btn" id="testFgBtn" type="button">前景計時</button>
         <button class="util-btn" id="testBgBtn" type="button">背景計時</button>
         <button class="util-btn" id="testPushBtn" type="button">通知測試</button>
+        <button class="util-btn danger" id="testStopBtn" type="button">停止提示</button>
       </div>
       <div class="test-running"><span id="testMode">未開始</span><strong id="testCountdown">--:--</strong></div>
       <div class="test-log" id="testLog" aria-live="polite">尚未測試。</div>
@@ -512,7 +515,7 @@ button,a,input,label,[role="button"]{touch-action:manipulation}
 <noscript><p style="text-align:center;padding:24px">請開啟 JavaScript 以查看實時班次及天氣。</p></noscript>
 <script>
 'use strict';
-const VERSION='1.0.45';
+const VERSION='1.0.46';
 /* ===== config ===== */
 const API = {
   routes: 'https://data.etabus.gov.hk/v1/transport/kmb/route/',
@@ -604,12 +607,12 @@ const state = {
   userPos:null, walkMin:5, walkPresets:[0,5,10,15],
   favRoutes:[], favStops:[], recentRoutes:[], scenes:[], activeScene:null,
   theme:'auto', simpleMode:false, weather:null, hourly:null, weatherLoc:'auto', hourlyStep:3,
-  panelOrder:DEFAULT_PANEL_ORDER.slice(), newsVisible:false, news:null, testDue:0, testMode:'',
+  panelOrder:DEFAULT_PANEL_ORDER.slice(), newsVisible:false, news:null, testDue:0, testMode:'', testAlertInterval:null,
   routeNews:{}, routeNewsOpen:false,
   alertOn:false, alertMax:0, alertCount:0, audioCtx:null, alertAudio:null, alertPool:[], alertIndex:0, audioUnlocked:false, dueSince:0, alertSuppressedTarget:null, wakeLock:null, wakeLockWanted:true, notifyEnabled:false, leaveNotifiedTarget:null, lastLeaveTarget:null, leavePendingTarget:null, skipAlertTarget:null,
   bgAudioOn:false, bgAudioEl:null, bgAudioURI:'', bgAlertTimer:null, bgAuto:false, bgAutoStarted:false, bgMetaKey:'', bgMetaIcon:'', tabId:(Math.random().toString(36).slice(2)+Date.now().toString(36)), arrivalPhase:false, arrivalPhaseTarget:null,
 };
-let etaToken=0, wxToken=0, hourlyToken=0, newsToken=0, routeNewsToken=0, toastTimer=null, alertTimer=null;
+let etaToken=0, wxToken=0, hourlyToken=0, newsToken=0, routeNewsToken=0, toastTimer=null, alertTimer=null, bgLoopTimer=null;
 function readJSON(k,f){ try { const s=localStorage.getItem(k); return s?JSON.parse(s):f; } catch { return f; } }
 function writeJSON(k,v){ try { localStorage.setItem(k,JSON.stringify(v)); } catch {} }
 function saveCurrent() { writeJSON(KEYS.current,{route:state.route,bound:state.bound,serviceType:state.serviceType}); }
@@ -759,12 +762,13 @@ function toggleSimpleMode() {
   toast(state.simpleMode?'簡單模式：已收起進階控制':'簡單模式：已還原全部控制');
 }
 function renderUtilityButtons() {
-  const wakeBtn=$('#wakeBtn'), notifyBtn=$('#notifyBtn'), bgBtn=$('#bgAudioBtn'), islandBtn=$('#islandBtn');
+  const wakeBtn=$('#wakeBtn'), notifyBtn=$('#notifyBtn'), bgBtn=$('#bgAudioBtn'), islandBtn=$('#islandBtn'), stopBtn=$('#alertStopBtn');
   if (wakeBtn) { const on=!!state.wakeLockWanted; const extra=(on&&!state.wakeLock)?'（未取得）':''; wakeBtn.textContent='保持螢幕：'+(on?'開':'關')+extra; wakeBtn.setAttribute('aria-pressed',String(on)); }
   if (notifyBtn) { const on=!!state.notifyEnabled; const perm=('Notification' in window)?Notification.permission:'unsupported'; let extra=''; if(on&&perm!=='granted') extra='（'+(perm==='denied'?'已封鎖':'未授權')+'）'; notifyBtn.textContent='出門通知：'+(on?'開':'關')+extra; notifyBtn.setAttribute('aria-pressed',String(on)); }
   const mediaOn=!!state.bgAudioOn;
   if (bgBtn) { bgBtn.textContent='背景音訊：'+(mediaOn?'開':'關'); bgBtn.setAttribute('aria-pressed',String(mediaOn)); }
   if (islandBtn) { islandBtn.textContent='動態島：'+(mediaOn?'開':'關'); islandBtn.setAttribute('aria-pressed',String(mediaOn)); }
+  if (stopBtn) { const on=state.alertOn||!!state.testAlertInterval; stopBtn.hidden=!on; stopBtn.setAttribute('aria-pressed',String(on)); stopBtn.textContent=state.testAlertInterval&&!state.alertOn?'🔇 停止測試提示':'🔇 停止提示'; }
 }
 async function requestWakeLock(silent=false) {
   if (!('wakeLock' in navigator)) { if(!silent) toast('此瀏覽器不支援保持螢幕'); return false; }
@@ -825,7 +829,34 @@ async function showTestNotification(title,body) {
   } catch(e) { testLog(`通知顯示失敗：${e?.message||e}`); }
   renderTestStatus();
 }
+function restoreBgAudio() {
+  if (bgLoopTimer) { clearInterval(bgLoopTimer); bgLoopTimer=null; }
+  if (state.bgAlertTimer) { clearTimeout(state.bgAlertTimer); state.bgAlertTimer=null; }
+  const a=state.bgAudioEl;
+  if (!state.bgAudioOn || !a || a.src!==makeAlertURI()) return;
+  try {
+    a.loop=true; a.src=state.bgAudioURI||makeSilentURI(); a.currentTime=0;
+    const q=a.play(); if(q&&q.catch) q.catch(()=>{});
+  } catch {}
+}
+function stopTestAlert(silent=false) {
+  if (state.testAlertInterval) { clearInterval(state.testAlertInterval); state.testAlertInterval=null; }
+  if (state.testMode) { state.testMode=''; state.testDue=0; }
+  restoreBgAudio();
+  if (!silent) testLog('測試提示已停止');
+  renderUtilityButtons();
+}
+function startTestAlert(mode) {
+  const fire=()=>{
+    if (mode==='bg') { if(!state.bgAudioOn) startBgAudio(true,true); playAlertAudio(); }
+    else { unlockAudio(); playTestSound(); }
+    buzz();
+  };
+  fire();
+  state.testAlertInterval=setInterval(fire,1500);
+}
 function startTest(mode) {
+  stopTestAlert(true);
   const sel=$('#testDelay'), secs=Number(sel?.value||1200), ms=secs*1000;
   state.testDue=Date.now()+ms; state.testMode=mode;
   if (mode==='bg') { startBgAudio(true,true); unlockAudio(); }
@@ -836,17 +867,20 @@ function startTest(mode) {
 }
 function tickTest() {
   const countdown=$('#testCountdown');
-  if (!state.testDue) { if(countdown) countdown.textContent='--:--'; return; }
-  const remain=state.testDue-Date.now();
-  if (countdown) countdown.textContent=fmtCountdown(Math.max(0,remain));
-  if (remain>0) return;
-  const mode=state.testMode; state.testDue=0; state.testMode='';
-  if (mode==='bg') { if(!state.bgAudioOn) startBgAudio(true,true); playAlertAudio(); }
-  else { unlockAudio(); playTestSound(); }
-  buzz();
-  showTestNotification(`${mode==='bg'?'背景':'前景'}計時測試`,`時間到 · ${timeWithSec(Date.now())} 觸發`);
-  testLog(`${mode==='bg'?'背景音訊':'前景音效'}已觸發 · 已嘗試發出系統通知`);
-  const label=$('#testMode'); if (label) label.textContent='已完成';
+  if (!state.testAlertInterval && !state.testDue) { if(countdown) countdown.textContent='--:--'; return; }
+  if (!state.testAlertInterval) {
+    const remain=state.testDue-Date.now();
+    if (countdown) countdown.textContent=fmtCountdown(Math.max(0,remain));
+    if (remain>0) return;
+  }
+  if (!state.testAlertInterval) {
+    const mode=state.testMode; state.testDue=0;
+    startTestAlert(mode);
+    showTestNotification(`${mode==='bg'?'背景':'前景'}計時測試`,`時間到 · ${timeWithSec(Date.now())} 觸發 · 會持續響直到停止`);
+    testLog(`${mode==='bg'?'背景音訊':'前景音效'}已觸發 · 會持續響直到停止`);
+    const label=$('#testMode'); if (label) label.textContent=(mode==='bg'?'背景':'前景')+'提示中';
+    renderUtilityButtons();
+  }
 }
 async function toggleNotify() {
   // 借呢個真實觸控手勢啟動背景音訊，iOS 先會允許離開頁面後保留動態島入口
@@ -1468,7 +1502,8 @@ function playAlertAudio() {
       const a=state.bgAudioEl, uri=makeAlertURI();
       if (uri) {
         if (state.bgAlertTimer) { clearTimeout(state.bgAlertTimer); state.bgAlertTimer=null; }
-        a.loop=false; a.src=uri; a.currentTime=0;
+        const repeating=state.alertOn||!!state.testAlertInterval;
+        if (repeating) { a.loop=true; a.src=uri; a.currentTime=0; } else { a.loop=false; a.src=uri; a.currentTime=0; }
         const restore=()=>{
           state.bgAlertTimer=null;
           if (!state.bgAudioOn || state.bgAudioEl!==a) return;
@@ -1477,7 +1512,13 @@ function playAlertAudio() {
             const q=a.play(); if(q&&q.catch) q.catch(()=>{});
           } catch {}
         };
-        state.bgAlertTimer=setTimeout(restore,400);
+        if (repeating) {
+          if (bgLoopTimer) clearInterval(bgLoopTimer);
+          bgLoopTimer=setInterval(()=>{
+            if (!state.bgAudioOn || state.bgAudioEl!==a || (!state.alertOn && !state.testAlertInterval)) { clearInterval(bgLoopTimer); bgLoopTimer=null; return; }
+            try { a.currentTime=0; const q=a.play(); if(q&&q.catch) q.catch(()=>{}); } catch {}
+          },1500);
+        } else state.bgAlertTimer=setTimeout(restore,400);
         try {
           const p=a.play();
           if (p&&p.catch) p.catch(()=>{ beepContext(); });
@@ -1694,11 +1735,9 @@ function startLeaveAlert() {
   if (state.alertOn || !state.notifyEnabled) return;
   state.alertSuppressedTarget=null;
   state.alertCount=1;
-  state.alertOn=true; beep(); buzz();
+  state.alertOn=true; renderUtilityButtons(); beep(); buzz();
   alertTimer=setInterval(()=>{
-    if (state.alertMax>0 && state.alertCount>=state.alertMax) {
-      stopLeaveAlert(true,true); toast(`提示已完成 ${state.alertMax} 次`); return;
-    }
+    if (state.alertMax>0 && state.alertCount>=state.alertMax) { stopLeaveAlert(false,true); toast(`提示已完成 ${state.alertMax} 次`); return; }
     state.alertCount++; beep(); buzz();
   },1500);
   renderEta(); tickLeave(); toast('出門提示已開啟 · 按「停止提示」關閉');
@@ -1711,7 +1750,7 @@ function stopLeaveAlert(suppress=true, silent=false) {
     if (info.target!=null && Number.isFinite(info.target)) state.alertSuppressedTarget=info.target;
   }
   if (!state.alertOn) return;
-  state.alertOn=false; renderEta(); tickLeave(); if(!silent) toast('已停止出門提示');
+  state.alertOn=false; restoreBgAudio(); renderUtilityButtons(); renderEta(); tickLeave(); if(!silent) toast('已停止出門提示');
 }
 /* ===== weather + 3-hour forecast ===== */
 function rainNowText(cur) {
@@ -1986,6 +2025,8 @@ function bindEvents() {
   $('#testFgBtn').addEventListener('click',()=>startTest('fg'));
   $('#testBgBtn').addEventListener('click',()=>startTest('bg'));
   $('#testPushBtn').addEventListener('click',()=>showTestNotification('背景通知測試','本機 showNotification 測試（非 Web Push）'));
+  $('#testStopBtn').addEventListener('click',()=>{ stopTestAlert(); const label=$('#testMode'); if(label&&label.textContent.includes('提示中')) label.textContent='已停止'; });
+  $('#alertStopBtn').addEventListener('click',()=>{ stopLeaveAlert(); stopTestAlert(); });
   $('#bgAudioBtn').addEventListener('click',toggleBgAudio);
   $('#islandBtn').addEventListener('click',toggleBgAudio);
   document.addEventListener('visibilitychange',()=>{
