@@ -340,7 +340,7 @@ button,a,input,label,[role="button"]{touch-action:manipulation}
         </div>
         <button class="notify-toggle" id="notifyBtn" type="button" aria-pressed="false">出門通知：關</button>
       </div>
-      <div class="leave-help" id="leaveHelp" hidden>先喺巴士卡揀一班車（黃底深棕），再按右上角「出門通知」開關；黃色 MM:SS 倒數到 00:00 就會提示出門。停止提示或再按開關即可關閉。</div>
+      <div class="leave-help" id="leaveHelp" hidden>先喺巴士卡揀一班車（黃底深棕），再按右上角「出門通知」開關；黃色 MM:SS 倒數到 00:00 就會提示出門。若已過通知時間，會直接顯示到站時間，唔再響提示。停止提示或再按開關即可關閉。</div>
       <div id="leaveArea" class="ride-area" aria-live="off"></div>
       <div class="leave-bar">
         <div class="leave-walk" id="leaveWalk">
@@ -364,10 +364,10 @@ button,a,input,label,[role="button"]{touch-action:manipulation}
         </label>
         <div class="lead-presets" role="group" aria-label="出門提前量">
           <span>提前</span>
+          <button type="button" data-walk="0">0</button>
           <button type="button" data-walk="5">5</button>
           <button type="button" data-walk="10">10</button>
           <button type="button" data-walk="15">15</button>
-          <button type="button" data-walk="20">20</button>
           <span>分鐘</span>
           <button class="lead-edit" id="walkEditBtn" type="button" aria-label="自訂提前分鐘" title="自訂提前分鐘">✎</button>
         </div>
@@ -480,7 +480,7 @@ button,a,input,label,[role="button"]{touch-action:manipulation}
 <noscript><p style="text-align:center;padding:24px">請開啟 JavaScript 以查看實時班次及天氣。</p></noscript>
 <script>
 'use strict';
-const VERSION='1.0.42';
+const VERSION='1.0.43';
 /* ===== config ===== */
 const API = {
   routes: 'https://data.etabus.gov.hk/v1/transport/kmb/route/',
@@ -569,12 +569,12 @@ const state = {
   routeList:[], routeAt:0, stopMap:{}, stopMapReady:false,
   stops:[], stopId:null, stopByKey:{}, routePrefs:{}, stopsError:null,
   etas:[], etaFetchedAt:0, etaLoading:false, etaError:null, selectedBus:0,
-  userPos:null, walkMin:5, walkPresets:[5,10,15,20],
+  userPos:null, walkMin:5, walkPresets:[0,5,10,15],
   favRoutes:[], favStops:[], recentRoutes:[], scenes:[], activeScene:null,
   theme:'auto', simpleMode:false, weather:null, hourly:null, weatherLoc:'auto', hourlyStep:3,
   panelOrder:DEFAULT_PANEL_ORDER.slice(), newsVisible:false, news:null,
   routeNews:{}, routeNewsOpen:false,
-  alertOn:false, alertMax:0, alertCount:0, audioCtx:null, alertAudio:null, alertPool:[], alertIndex:0, audioUnlocked:false, dueSince:0, alertSuppressedTarget:null, wakeLock:null, wakeLockWanted:true, notifyEnabled:false, leaveNotifiedTarget:null,
+  alertOn:false, alertMax:0, alertCount:0, audioCtx:null, alertAudio:null, alertPool:[], alertIndex:0, audioUnlocked:false, dueSince:0, alertSuppressedTarget:null, wakeLock:null, wakeLockWanted:true, notifyEnabled:false, leaveNotifiedTarget:null, lastLeaveTarget:null, leavePendingTarget:null, skipAlertTarget:null,
   bgAudioOn:false, bgAudioEl:null, bgAuto:false, bgAutoStarted:false, bgMetaKey:'', bgMetaIcon:'', tabId:(Math.random().toString(36).slice(2)+Date.now().toString(36)), arrivalPhase:false, arrivalPhaseTarget:null,
 };
 let etaToken=0, wxToken=0, hourlyToken=0, newsToken=0, routeNewsToken=0, toastTimer=null, alertTimer=null;
@@ -633,7 +633,12 @@ function loadPrefs() {
   state.stopByKey=readJSON(KEYS.stopByKey,{}) || state.stopByKey;
   const walk=readJSON(KEYS.walk,null); if (Number.isFinite(walk)) state.walkMin=clampWalk(walk);
   const wp=readJSON(KEYS.walkPresets,null);
-  if (Array.isArray(wp)&&wp.length===4) state.walkPresets=wp.map(n=>clampWalk(n));
+  if (Array.isArray(wp)&&wp.length===4) {
+    const presets=wp.map(n=>clampWalk(n));
+    if (JSON.stringify(presets)===JSON.stringify([5,10,15,20])) {
+      state.walkPresets=[0,5,10,15]; writeJSON(KEYS.walkPresets,state.walkPresets);
+    } else state.walkPresets=presets;
+  }
   const ar=Number(readJSON(KEYS.alertRepeat,0)); state.alertMax=[0,3,5,10].includes(ar)?ar:0;
   state.pos=readJSON(KEYS.pos,null);
   if (state.pos && Number.isFinite(state.pos.lat) && Number.isFinite(state.pos.lng)) state.userPos=state.pos;
@@ -768,7 +773,7 @@ async function toggleNotify() {
   unlockAudio(); playEnableChime();
   if (perm==='default') { try { perm=await Notification.requestPermission(); } catch { perm='denied'; } }
   if (perm!=='granted') { state.notifyEnabled=false; renderUtilityButtons(); toast(perm==='denied'?'通知權限已被封鎖':'未授權通知'); return; }
-  state.notifyEnabled=true; renderUtilityButtons(); tickLeave(); toast('已播放測試音 · 出門通知及提示音已開啟（下次須重新開啟）');
+  state.notifyEnabled=true; markLateLeaveIfPast(); renderUtilityButtons(); tickLeave(); toast('已播放測試音 · 出門通知及提示音已開啟（下次須重新開啟）');
 }
 async function autoNotifyOn() {
   // 改提前分鐘通常係一次觸控，趁機自動開通知同背景入口
@@ -778,7 +783,7 @@ async function autoNotifyOn() {
   let perm=Notification.permission;
   if (perm==='default') { try { perm=await Notification.requestPermission(); } catch { return; } }
   if (perm!=='granted') return;
-  state.notifyEnabled=true; renderUtilityButtons(); tickLeave();
+  state.notifyEnabled=true; markLateLeaveIfPast(); renderUtilityButtons(); tickLeave();
   toast('已自動開啟出門通知');
 }
 function cycleTheme() { applyTheme(state.theme==='auto'?'light':state.theme==='light'?'dark':'auto'); }
@@ -1193,13 +1198,13 @@ function tickEtas() {
   const now=Date.now();
   $$('[data-eta-row]').forEach(el=>{
     const secs=Math.ceil((Number(el.dataset.etaRow)-now)/1000), mu=el.nextElementSibling;
-    if (secs<=25) { el.textContent='即時'; if(mu) mu.textContent=''; }
+    if (secs<=25) { el.textContent='已到達或離開'; if(mu) mu.textContent=''; }
     else { el.textContent=fmtCountdown(secs*1000); if(mu) mu.textContent='分鐘'; }
   });
 }
 
 /* ===== leave countdown ===== */
-function clampWalk(n){ return Math.min(30,Math.max(1,Math.round(Number(n)||5))); }
+function clampWalk(n){ return Math.min(30,Math.max(0,Math.round(Number(n)||0))); }
 function renderWalkPresets() {
   $$('[data-walk]').forEach((b,i)=>{
     const n=state.walkPresets[i]; if (!Number.isFinite(n)) return;
@@ -1214,7 +1219,7 @@ function saveWalkPresets() {
   const vals=[];
   for (let i=0;i<4;i++) { const el=$('#walkPreset'+i); vals.push(clampWalk(el?el.value:0)); }
   const uniq=Array.from(new Set(vals)).sort((a,b)=>a-b);
-  const fallback=[5,10,15,20].filter(n=>!uniq.includes(n));
+  const fallback=[0,5,10,15].filter(n=>!uniq.includes(n));
   while (uniq.length<4 && fallback.length) uniq.push(fallback.shift());
   state.walkPresets=uniq.slice(0,4).sort((a,b)=>a-b);
   writeJSON(KEYS.walkPresets,state.walkPresets);
@@ -1231,6 +1236,14 @@ function leaveInfo() {
   const target=bus.t-state.walkMin*60000;
   return {target,arrival:bus.t,sub:`${timeOf(target)} 出門 → ${timeOf(bus.t)} 到站 · 步行 ${state.walkMin} 分鐘`};
 }
+function markLateLeaveIfPast() {
+  const info=leaveInfo(), target=info.target;
+  if (target==null||!Number.isFinite(target)||target>Date.now()) return;
+  state.skipAlertTarget=target;
+  state.arrivalPhase=true; state.arrivalPhaseTarget=target;
+  state.dueSince=Date.now()-15000;
+  state.leavePendingTarget=null;
+}
 function renderLeave() {
   $('#walkValue').textContent=state.walkMin;
   const ar=$('#alertRepeat'); if (ar) ar.value=String(state.alertMax);
@@ -1240,26 +1253,40 @@ function renderLeave() {
 function tickLeave() {
   const info=leaveInfo(), panel=$('#ridePanel'), count=$('#leaveCountdown'), note=$('#leaveSub');
   const stateEl=$('#leaveState'), unitEl=$('#leaveUnit'), clockEl=$('#leaveClock'), a11y=$('#leaveA11y');
-  if (state.arrivalPhase && state.arrivalPhaseTarget!=null && info.target!==state.arrivalPhaseTarget) {
+  const now=Date.now(), target=info.target, valid=target!=null&&Number.isFinite(target);
+  if (state.arrivalPhase && state.arrivalPhaseTarget!=null && target!==state.arrivalPhaseTarget) {
     state.arrivalPhase=false; state.arrivalPhaseTarget=null;
   }
+  if (target!==state.lastLeaveTarget) {
+    if (state.lastLeaveTarget!=null) state.leavePendingTarget=null;
+    if (valid && target<=now && state.leavePendingTarget!==target) {
+      state.skipAlertTarget=target;
+      state.arrivalPhase=true; state.arrivalPhaseTarget=target;
+      state.dueSince=now-15000;
+    } else {
+      state.skipAlertTarget=null;
+      if (valid && target>now) state.leavePendingTarget=target;
+    }
+    state.lastLeaveTarget=target;
+  } else if (valid && target>now) state.leavePendingTarget=target;
   if (!panel||!count) return;
   let phase='wait', digits='--:--', clock='—', spoken='尚未有班次資料';
-  if (info.target==null||!Number.isFinite(info.target)) {
-    state.dueSince=0;
+  if (!valid) {
+    state.dueSince=0; state.skipAlertTarget=null; state.leavePendingTarget=null;
     panel.classList.remove('due','soon','near');
   } else {
-    const diff=info.target-Date.now(), due=diff<=0||state.arrivalPhase;
+    const diff=target-now, due=diff<=0||state.arrivalPhase;
     if (due) {
-      if (!state.dueSince) state.dueSince=Date.now();
-      const armed=Date.now()-state.dueSince>=15000;
-      const arrivalDiff=(info.arrival!=null&&Number.isFinite(info.arrival))?info.arrival-Date.now():null;
+      const forceArrival=state.skipAlertTarget===target;
+      if (!state.dueSince) state.dueSince=now;
+      const armed=forceArrival||now-state.dueSince>=15000;
+      const arrivalDiff=(info.arrival!=null&&Number.isFinite(info.arrival))?info.arrival-now:null;
       panel.classList.toggle('due',armed); panel.classList.toggle('soon',!armed);
       panel.classList.remove('near');
-      const prepMs=Math.max(0,15000-(Date.now()-state.dueSince));
+      const prepMs=Math.max(0,15000-(now-state.dueSince));
       if (!armed) {
-        phase='prep'; digits=fmtCountdown(prepMs); clock=`(${timeOf(info.target)})`;
-        spoken=`準備出發 · 出門 ${timeOf(info.target)} · 到站 ${timeOf(info.arrival)}`;
+        phase='prep'; digits=fmtCountdown(prepMs); clock=`(${timeOf(target)})`;
+        spoken=`準備出發 · 出門 ${timeOf(target)} · 到站 ${timeOf(info.arrival)}`;
       } else if (arrivalDiff>0) {
         phase='arrive'; digits=fmtCountdown(arrivalDiff); clock=`(${timeOf(info.arrival)})`;
         spoken=`到站倒數 · 到站 ${timeOf(info.arrival)}`;
@@ -1267,8 +1294,8 @@ function tickLeave() {
         phase='arrived'; digits='00:00'; clock=`(${timeOf(info.arrival)})`;
         spoken=`已到站 · ${timeOf(info.arrival)}`;
       }
-      const barText=$('#alertBarText'); if (barText) barText.textContent=armed?'🔔 已出門 · 到站倒數中（聲音／震動）':'🔔 出門提示持續中（聲音／震動）';
-      if (state.alertSuppressedTarget!==info.target) startLeaveAlert();
+      const barText=$('#alertBarText'); if (barText) barText.textContent=forceArrival?`🚌 到站 ${timeOf(info.arrival)}`:(armed?'🔔 已出門 · 到站倒數中（聲音／震動）':'🔔 出門提示持續中（聲音／震動）');
+      if (state.alertSuppressedTarget!==target && !forceArrival) startLeaveAlert();
     } else {
       state.dueSince=0;
       state.arrivalPhase=false;
@@ -1276,8 +1303,8 @@ function tickLeave() {
       panel.classList.remove('due');
       panel.classList.toggle('soon',diff<=60000);
       panel.classList.toggle('near',diff>60000&&diff<=5*60000);
-      phase='leave'; digits=fmtCountdown(diff); clock=`(${timeOf(info.target)})`;
-      spoken=`出門倒數 · 出門 ${timeOf(info.target)} · 到站 ${timeOf(info.arrival)}`;
+      phase='leave'; digits=fmtCountdown(diff); clock=`(${timeOf(target)})`;
+      spoken=`出門倒數 · 出門 ${timeOf(target)} · 到站 ${timeOf(info.arrival)}`;
     }
   }
   count.textContent=digits;
