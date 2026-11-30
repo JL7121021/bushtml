@@ -571,7 +571,7 @@ button,a,input,label,[role="button"]{touch-action:manipulation}
 <noscript><p style="text-align:center;padding:24px">請開啟 JavaScript 以查看實時班次及天氣。</p></noscript>
 <script>
 'use strict';
-const VERSION='1.0.68';
+const VERSION='1.0.69';
 /* ===== config ===== */
 const API = {
   routes: 'https://data.etabus.gov.hk/v1/transport/kmb/route/',
@@ -1792,7 +1792,7 @@ function updateBgMetadata(info) {
       const diff=info.target-Date.now();
       const arrival=timeOf(info.target+state.walkMin*60000);
       if (diff>0 && !state.arrivalPhase) {
-        const mins=Math.ceil(diff/60000), secs=Math.max(0,Math.floor(diff/1000));
+        const mins=Math.floor(diff/60000), secs=Math.max(0,Math.floor(diff/1000));
         title=`出門 ${fmtCountdown(diff)} · ${mins} 分鐘`;
         artist=`${timeOf(info.target)} 出門 · ${arrival} 到站 · ${route}`;
         icon=diff<=60000?`png/sec/${pad2(secs%60)}.png`:(mins>=1&&mins<=45?`png/${mins}.png`:'png/45plus.png');
@@ -1805,7 +1805,7 @@ function updateBgMetadata(info) {
           artist=`${timeOf(info.target)} 出門 · ${arrival} 到站 · ${route}`;
           icon=`png/sec/${pad2(Math.ceil(prepMs/1000))}.png`;
         } else if (arrivalDiff>0) {
-          const amins=Math.ceil(arrivalDiff/60000), asecs=Math.max(0,Math.ceil(arrivalDiff/1000));
+          const amins=Math.floor(arrivalDiff/60000), asecs=Math.max(0,Math.ceil(arrivalDiff/1000));
           title=`到站倒數 · ${fmtCountdown(arrivalDiff)} · ${amins} 分鐘`;
           artist=`已出門 · ${arrival} 到站 · ${route}`;
           icon=arrivalDiff<=60000?`png/sec/${pad2(asecs%60)}.png`:(amins>=1&&amins<=45?`png/${amins}.png`:'png/45plus.png');
