@@ -187,9 +187,9 @@ button,a,input,label,[role="button"]{touch-action:manipulation}
 .ride-row.selected{background:#f5b301;color:#241600;box-shadow:0 6px 14px rgba(168,106,0,.22)}.ride-row.selected .m,.ride-row.selected .mu,.ride-row.selected .t,.ride-row.selected .tag{color:#241600}.ride-row.selected .tag{background:rgba(36,22,0,.12)}
 .ride-row .m{color:var(--amber);font-size:17px;font-weight:800;font-variant-numeric:tabular-nums}.ride-row .mu{display:none}
 .leave-bar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-top:6px;padding-top:6px;border-top:1px solid var(--line)}
-.notify-toggle{width:26px;height:26px;flex:none;border:0;border-radius:50%;padding:0;background:var(--surface);box-shadow:var(--out-sm);color:var(--amber);display:grid;place-items:center}
-.notify-toggle .ico{width:14px;height:14px}
-.notify-toggle[aria-pressed="true"]{box-shadow:0 4px 10px rgba(36,22,0,.28);background:#241600;color:#f5b301}
+.icon-toggle{width:26px;height:26px;flex:none;border:0;border-radius:50%;padding:0;background:var(--surface);box-shadow:var(--out-sm);color:var(--amber);display:grid;place-items:center}
+.icon-toggle .ico{width:14px;height:14px}
+.icon-toggle[aria-pressed="true"]{box-shadow:0 4px 10px rgba(36,22,0,.28);background:#241600;color:#f5b301}
 .stop-alert-btn{width:100%;margin-top:8px;padding:13px;border:0;border-radius:13px;background:var(--surface);box-shadow:inset 0 0 0 2px var(--stop-red),var(--out-sm);color:var(--stop-red);font-size:15px;font-weight:800}
 .stop-alert-btn:active{box-shadow:inset 0 0 0 2px var(--stop-red),var(--in-sm)}
 .stop-alert-btn[disabled]{opacity:.55;box-shadow:var(--in-sm);color:var(--ink3)}
@@ -407,11 +407,12 @@ button,a,input,label,[role="button"]{touch-action:manipulation}
       <div class="card-head">
         <div class="head-ico" aria-hidden="true">🚪</div>
         <h2 id="leaveTitle">出門通知</h2>
-        <button class="notify-toggle" id="notifyBtn" type="button" aria-pressed="false" aria-label="出門通知：關" title="出門通知：關 · 按此開啟"><svg class="ico" aria-hidden="true"><use href="#i-bell-off"></use></svg></button>
+        <button class="icon-toggle" id="notifyBtn" type="button" aria-pressed="false" aria-label="出門通知：關" title="出門通知：關 · 按此開啟"><svg class="ico" aria-hidden="true"><use href="#i-bell-off"></use></svg></button>
+        <button class="icon-toggle" id="soundBtn" type="button" aria-pressed="true" aria-label="關閉出門提示音" title="出門提示音：開 · 按此關閉"><svg class="ico" aria-hidden="true"><use href="#i-volume"></use></svg></button>
         <button class="info-btn" id="leaveHelpBtn" type="button" aria-expanded="false" aria-controls="leaveHelp" aria-label="出門通知使用說明" title="使用說明">i</button>
         <button class="drag-handle" type="button" data-drag-panel="leave" aria-label="拖動排序出門通知" title="拖動排序"><svg class="ico" aria-hidden="true"><use href="#i-grip"></use></svg></button>
       </div>
-      <div class="leave-help" id="leaveHelp" hidden>先喺巴士卡揀一班車（黃底深棕），再按右上角鈴鐺圖示開關出門通知；MM:SS 倒數到 00:00 就會提示出門；系統通知會同音效、震動一齊持續發出，直到按下方的紅色「停止通知」（需通知權限）。動態島（右上角 ⋮ 設定）開啟時提示音會經背景音訊播，鎖屏／背景仍會響。若已過通知時間，會直接顯示到站時間，唔再響提示。</div>
+      <div class="leave-help" id="leaveHelp" hidden>先喺巴士卡揀一班車（黃底深棕），再按右上角鈴鐺圖示開關出門通知，旁邊音量圖示開關提示音；MM:SS 倒數到 00:00 就會提示出門；系統通知會同音效、震動一齊持續發出，直到按下方的紅色「停止通知」（需通知權限）。動態島（右上角 ⋮ 設定）開啟時提示音會經背景音訊播，鎖屏／背景仍會響。若已過通知時間，會直接顯示到站時間，唔再響提示。</div>
       <div id="leaveArea" class="ride-area" aria-live="off"></div>
       <div class="leave-bar">
         <div class="leave-walk" id="leaveWalk">
@@ -422,7 +423,6 @@ button,a,input,label,[role="button"]{touch-action:manipulation}
             <button type="button" id="walkPlus" aria-label="增加一分鐘">＋</button>
           </div>
         </div>
-        <button class="island-toggle" id="soundBtn" type="button" aria-pressed="true" aria-label="關閉出門提示音" title="出門提示音">🔊 開</button>
       </div>
       <button class="stop-alert-btn" id="alertStopBtn" type="button" hidden aria-pressed="false">🔇 停止通知</button>
       <div class="alert-config">
@@ -571,7 +571,7 @@ button,a,input,label,[role="button"]{touch-action:manipulation}
 <noscript><p style="text-align:center;padding:24px">請開啟 JavaScript 以查看實時班次及天氣。</p></noscript>
 <script>
 'use strict';
-const VERSION='1.0.65';
+const VERSION='1.0.66';
 /* ===== config ===== */
 const API = {
   routes: 'https://data.etabus.gov.hk/v1/transport/kmb/route/',
@@ -869,7 +869,7 @@ function renderUtilityButtons() {
   if (notifyBtn) { const on=!!state.notifyEnabled; const perm=('Notification' in window)?Notification.permission:'unsupported'; const extra=(on&&perm!=='granted')?'（'+(perm==='denied'?'已封鎖':'未授權')+'）':''; const label='出門通知：'+(on?'開':'關')+extra; const use=notifyBtn.querySelector('use'); if(use) use.setAttribute('href',on?'#i-bell':'#i-bell-off'); notifyBtn.setAttribute('aria-pressed',String(on)); notifyBtn.setAttribute('aria-label',label); notifyBtn.setAttribute('title',label+(on?' · 按此關閉':' · 按此開啟')); }
   const mediaOn=!!state.bgAudioOn;
   if (islandBtn) { islandBtn.textContent=mediaOn?'🏝️ 動態島：開':'🏝️ 動態島：關'; islandBtn.setAttribute('aria-pressed',String(mediaOn)); islandBtn.setAttribute('aria-label',mediaOn?'關閉動態島':'開啟動態島'); }
-  if (soundBtn) { const on=state.soundOn!==false; soundBtn.textContent=on?'🔊 開':'🔇 關'; soundBtn.setAttribute('aria-pressed',String(on)); soundBtn.setAttribute('aria-label',on?'關閉出門提示音':'開啟出門提示音'); }
+  if (soundBtn) { const on=state.soundOn!==false; const use=soundBtn.querySelector('use'); if(use) use.setAttribute('href',on?'#i-volume':'#i-volume-off'); const label='出門提示音：'+(on?'開':'關'); soundBtn.setAttribute('aria-pressed',String(on)); soundBtn.setAttribute('aria-label',(on?'關閉':'開啟')+'出門提示音'); soundBtn.setAttribute('title',label+(on?' · 按此關閉':' · 按此開啟')); }
   if (stopBtn) {
     const show=!!state.alertOn||!!state.testAlertInterval;
     stopBtn.hidden=!show; stopBtn.disabled=false;
