@@ -155,9 +155,9 @@ body.dragging-card *{user-select:none;-webkit-user-select:none}
 .eta-area{min-height:64px}
 .ride-panel{border-radius:15px;padding:9px;background:var(--surface);box-shadow:var(--in-sm);display:flex;align-items:center;justify-content:space-between;gap:8px}
 .ride-panel.due{box-shadow:var(--in-sm),inset 0 0 0 1px rgba(59,111,224,.42)}
-.ride-panel.notify-on,.ride-panel.notify-on.due{background:#f5b301;color:#241600;box-shadow:0 6px 14px rgba(168,106,0,.22)}
-.ride-panel.notify-on .ride-count,.ride-panel.notify-on .ride-unit,.ride-panel.notify-on .ride-state,.ride-panel.notify-on .ride-clock,.ride-panel.notify-on .ride-note,.ride-panel.notify-on .ride-tags,.ride-panel.notify-on .tag{color:#241600}
-.ride-panel.notify-on .tag{background:rgba(36,22,0,.12)}
+.ride-panel.notify-on,.ride-panel.notify-on.due{background:#241600;color:#f5b301;box-shadow:0 6px 14px rgba(36,22,0,.22)}
+.ride-panel.notify-on .ride-count,.ride-panel.notify-on .ride-unit,.ride-panel.notify-on .ride-state,.ride-panel.notify-on .ride-clock,.ride-panel.notify-on .ride-note,.ride-panel.notify-on .ride-tags,.ride-panel.notify-on .tag{color:#f5b301}
+.ride-panel.notify-on .tag{background:rgba(245,179,1,.14)}
 .ride-main{min-width:0;flex:1;display:flex;flex-direction:column;gap:5px}
 .ride-line{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}
 .ride-when{display:inline-flex;align-items:center;gap:3px;white-space:nowrap}
@@ -171,10 +171,10 @@ body.dragging-card *{user-select:none;-webkit-user-select:none}
 .ride-panel.near .ride-state{color:var(--amber);background:rgba(217,138,0,.14)}
 .ride-panel.soon .ride-state,.ride-panel.due .ride-state{color:var(--accent);background:rgba(59,111,224,.14)}
 .leave-card .ride-panel.near .ride-state,.leave-card .ride-panel.soon .ride-state,.leave-card .ride-panel.due .ride-state{background:none;padding:0;box-shadow:none}
-.ride-panel.notify-on,.ride-panel.notify-on.soon,.ride-panel.notify-on.due,.ride-panel.notify-on.near{background:#f5b301;color:#241600;box-shadow:0 6px 14px rgba(168,106,0,.22)}
+.ride-panel.notify-on,.ride-panel.notify-on.soon,.ride-panel.notify-on.due,.ride-panel.notify-on.near{background:#241600;color:#f5b301;box-shadow:0 6px 14px rgba(36,22,0,.22)}
 .ride-panel.notify-on .ride-count,.ride-panel.notify-on.soon .ride-count,.ride-panel.notify-on.due .ride-count,.ride-panel.notify-on.near .ride-count,
 .ride-panel.notify-on .ride-unit,.ride-panel.notify-on .ride-state,.ride-panel.notify-on.soon .ride-state,.ride-panel.notify-on.due .ride-state,.ride-panel.notify-on.near .ride-state,
-.ride-panel.notify-on .ride-clock,.ride-panel.notify-on .ride-note,.ride-panel.notify-on .ride-tags,.ride-panel.notify-on .tag{color:#241600}
+.ride-panel.notify-on .ride-clock,.ride-panel.notify-on .ride-note,.ride-panel.notify-on .ride-tags,.ride-panel.notify-on .tag{color:#f5b301}
 .ride-panel.notify-on .ride-state,.ride-panel.notify-on.soon .ride-state,.ride-panel.notify-on.due .ride-state,.ride-panel.notify-on.near .ride-state{background:transparent}
 .ride-note{font-size:11px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;font-variant-numeric:tabular-nums}
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
@@ -187,9 +187,9 @@ button,a,input,label,[role="button"]{touch-action:manipulation}
 .ride-row.selected{background:#f5b301;color:#241600;box-shadow:0 6px 14px rgba(168,106,0,.22)}.ride-row.selected .m,.ride-row.selected .mu,.ride-row.selected .t,.ride-row.selected .tag{color:#241600}.ride-row.selected .tag{background:rgba(36,22,0,.12)}
 .ride-row .m{color:var(--amber);font-size:17px;font-weight:800;font-variant-numeric:tabular-nums}.ride-row .mu{display:none}
 .leave-bar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-top:6px;padding-top:6px;border-top:1px solid var(--line)}
-.notify-toggle{border:0;border-radius:999px;padding:7px 11px;white-space:nowrap;background:var(--surface);box-shadow:var(--out-sm);color:var(--amber);font-size:11.5px;font-weight:800}
-.card-head .notify-toggle{padding:5px 9px;font-size:10.5px}
-.notify-toggle[aria-pressed="true"]{box-shadow:0 4px 10px rgba(0,0,0,.28);background:#241600;color:#f5b301}
+.notify-toggle{width:26px;height:26px;flex:none;border:0;border-radius:50%;padding:0;background:var(--surface);box-shadow:var(--out-sm);color:var(--amber);display:grid;place-items:center}
+.notify-toggle .ico{width:14px;height:14px}
+.notify-toggle[aria-pressed="true"]{box-shadow:0 4px 10px rgba(36,22,0,.28);background:#241600;color:#f5b301}
 .stop-alert-btn{width:100%;margin-top:8px;padding:13px;border:0;border-radius:13px;background:var(--surface);box-shadow:inset 0 0 0 2px var(--stop-red),var(--out-sm);color:var(--stop-red);font-size:15px;font-weight:800}
 .stop-alert-btn:active{box-shadow:inset 0 0 0 2px var(--stop-red),var(--in-sm)}
 .stop-alert-btn[disabled]{opacity:.55;box-shadow:var(--in-sm);color:var(--ink3)}
@@ -312,6 +312,7 @@ button,a,input,label,[role="button"]{touch-action:manipulation}
 <body>
 <svg id="iconSprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden">
   <symbol id="i-bell" viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></symbol>
+  <symbol id="i-bell-off" viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/><path d="M3 3l18 18"/></symbol>
   <symbol id="i-bus" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="16" rx="4"/><path d="M4 11h16M8 19v2M16 19v2"/><circle cx="8" cy="15" r="1"/><circle cx="16" cy="15" r="1"/></symbol>
   <symbol id="i-door" viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h8"/><path d="M14 3v18M10 12h8M15 9l3 3-3 3"/></symbol>
   <symbol id="i-island" viewBox="0 0 24 24"><path d="M2 19h20"/><path d="M6 15c2-3 10-3 12 0"/><path d="M12 4v8M8 8c2-2 6-2 8 0"/></symbol>
@@ -406,11 +407,11 @@ button,a,input,label,[role="button"]{touch-action:manipulation}
       <div class="card-head">
         <div class="head-ico" aria-hidden="true">🚪</div>
         <h2 id="leaveTitle">出門通知</h2>
-        <button class="notify-toggle" id="notifyBtn" type="button" aria-pressed="false">出門通知：關</button>
+        <button class="notify-toggle" id="notifyBtn" type="button" aria-pressed="false" aria-label="出門通知：關" title="出門通知：關 · 按此開啟"><svg class="ico" aria-hidden="true"><use href="#i-bell-off"></use></svg></button>
         <button class="info-btn" id="leaveHelpBtn" type="button" aria-expanded="false" aria-controls="leaveHelp" aria-label="出門通知使用說明" title="使用說明">i</button>
         <button class="drag-handle" type="button" data-drag-panel="leave" aria-label="拖動排序出門通知" title="拖動排序"><svg class="ico" aria-hidden="true"><use href="#i-grip"></use></svg></button>
       </div>
-      <div class="leave-help" id="leaveHelp" hidden>先喺巴士卡揀一班車（黃底深棕），再按右上角「出門通知」開關；黃色 MM:SS 倒數到 00:00 就會提示出門；系統通知會同音效、震動一齊持續發出，直到按下方的紅色「停止通知」（需通知權限）。動態島（右上角 ⋮ 設定）開啟時提示音會經背景音訊播，鎖屏／背景仍會響。若已過通知時間，會直接顯示到站時間，唔再響提示。</div>
+      <div class="leave-help" id="leaveHelp" hidden>先喺巴士卡揀一班車（黃底深棕），再按右上角鈴鐺圖示開關出門通知；MM:SS 倒數到 00:00 就會提示出門；系統通知會同音效、震動一齊持續發出，直到按下方的紅色「停止通知」（需通知權限）。動態島（右上角 ⋮ 設定）開啟時提示音會經背景音訊播，鎖屏／背景仍會響。若已過通知時間，會直接顯示到站時間，唔再響提示。</div>
       <div id="leaveArea" class="ride-area" aria-live="off"></div>
       <div class="leave-bar">
         <div class="leave-walk" id="leaveWalk">
@@ -570,7 +571,7 @@ button,a,input,label,[role="button"]{touch-action:manipulation}
 <noscript><p style="text-align:center;padding:24px">請開啟 JavaScript 以查看實時班次及天氣。</p></noscript>
 <script>
 'use strict';
-const VERSION='1.0.64';
+const VERSION='1.0.65';
 /* ===== config ===== */
 const API = {
   routes: 'https://data.etabus.gov.hk/v1/transport/kmb/route/',
@@ -865,7 +866,7 @@ function toggleSimpleMode() {
 }
 function renderUtilityButtons() {
   const notifyBtn=$('#notifyBtn'), islandBtn=$('#islandBtn'), soundBtn=$('#soundBtn'), stopBtn=$('#alertStopBtn');
-  if (notifyBtn) { const on=!!state.notifyEnabled; const perm=('Notification' in window)?Notification.permission:'unsupported'; let extra=''; if(on&&perm!=='granted') extra='（'+(perm==='denied'?'已封鎖':'未授權')+'）'; notifyBtn.textContent='出門通知：'+(on?'開':'關')+extra; notifyBtn.setAttribute('aria-pressed',String(on)); }
+  if (notifyBtn) { const on=!!state.notifyEnabled; const perm=('Notification' in window)?Notification.permission:'unsupported'; const extra=(on&&perm!=='granted')?'（'+(perm==='denied'?'已封鎖':'未授權')+'）':''; const label='出門通知：'+(on?'開':'關')+extra; const use=notifyBtn.querySelector('use'); if(use) use.setAttribute('href',on?'#i-bell':'#i-bell-off'); notifyBtn.setAttribute('aria-pressed',String(on)); notifyBtn.setAttribute('aria-label',label); notifyBtn.setAttribute('title',label+(on?' · 按此關閉':' · 按此開啟')); }
   const mediaOn=!!state.bgAudioOn;
   if (islandBtn) { islandBtn.textContent=mediaOn?'🏝️ 動態島：開':'🏝️ 動態島：關'; islandBtn.setAttribute('aria-pressed',String(mediaOn)); islandBtn.setAttribute('aria-label',mediaOn?'關閉動態島':'開啟動態島'); }
   if (soundBtn) { const on=state.soundOn!==false; soundBtn.textContent=on?'🔊 開':'🔇 關'; soundBtn.setAttribute('aria-pressed',String(on)); soundBtn.setAttribute('aria-label',on?'關閉出門提示音':'開啟出門提示音'); }
