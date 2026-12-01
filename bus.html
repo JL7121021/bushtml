@@ -183,7 +183,7 @@ body.dragging-card *{user-select:none;-webkit-user-select:none}
 .link-btn{border:0;background:none;color:var(--accent);font-size:11px;font-weight:700;padding:0 2px;text-decoration:underline}
 button,a,input,label,[role="button"]{touch-action:manipulation}
 .ride-rows{margin-top:6px}.ride-row{display:flex;align-items:center;gap:6px;padding:5px 8px;font-size:11.5px;border-bottom:1px solid var(--line);border-radius:9px;flex-wrap:wrap}
-.ride-row:last-child{border-bottom:0}.ride-row .t{color:var(--ink3);font-variant-numeric:tabular-nums}
+.ride-row:last-child{border-bottom:0}.ride-row .t{color:var(--ink3);font-variant-numeric:tabular-nums;margin-left:auto;white-space:nowrap}
 .ride-row.selected{background:#f5b301;color:#241600;box-shadow:0 6px 14px rgba(168,106,0,.22)}.ride-row.selected .m,.ride-row.selected .mu,.ride-row.selected .t,.ride-row.selected .tag{color:#241600}.ride-row.selected .tag{background:rgba(36,22,0,.12)}
 .ride-row .m{color:var(--amber);font-size:17px;font-weight:800;font-variant-numeric:tabular-nums}.ride-row .mu{display:none}
 .leave-bar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-top:6px;padding-top:6px;border-top:1px solid var(--line)}
@@ -571,7 +571,7 @@ button,a,input,label,[role="button"]{touch-action:manipulation}
 <noscript><p style="text-align:center;padding:24px">請開啟 JavaScript 以查看實時班次及天氣。</p></noscript>
 <script>
 'use strict';
-const VERSION='1.0.69';
+const VERSION='1.0.70';
 /* ===== config ===== */
 const API = {
   routes: 'https://data.etabus.gov.hk/v1/transport/kmb/route/',
@@ -1495,7 +1495,7 @@ function renderEta() {
   const bus=state.etas[state.selectedBus]||state.etas[0];
   const tags=(bus?busTagHTML(bus,state.selectedBus):'');
   const rows=(state.etas.length)
-    ? `<div class="ride-rows" role="group" aria-label="所有班次">${state.etas.map((e,i)=>`<div class="ride-row${i===state.selectedBus?' selected':''}" role="button" tabindex="0" data-eta-pick="${i}" aria-pressed="${i===state.selectedBus}"><span class="m" data-eta-row="${e.t}">--</span><span class="t">(${timeOf(e.t)})</span>${busTagHTML(e,i)}</div>`).join('')}</div>`
+    ? `<div class="ride-rows" role="group" aria-label="所有班次">${state.etas.map((e,i)=>`<div class="ride-row${i===state.selectedBus?' selected':''}" role="button" tabindex="0" data-eta-pick="${i}" aria-pressed="${i===state.selectedBus}"><span class="m" data-eta-row="${e.t}">--</span>${busTagHTML(e,i)}<span class="t" aria-label="實際到站時間 ${timeOf(e.t)}">[${timeOf(e.t)}]</span></div>`).join('')}</div>`
     : '';
   $('#leaveArea').innerHTML=`<div class="ride-panel" id="ridePanel"><div class="ride-main"><div class="ride-line"><strong class="ride-count" id="leaveCountdown">--:--</strong><span class="ride-when"><span class="ride-state" id="leaveState">後出門：</span><span class="ride-clock" id="leaveClock">—</span></span><span class="ride-tags" id="leaveTags">${tags}</span></div><span class="ride-note" id="leaveSub">—</span></div></div><span class="sr-only" id="leaveA11y" aria-live="polite"></span>`;
   $('#etaArea').innerHTML=`${etaStatusHTML()}${rows}`;
@@ -1506,9 +1506,8 @@ function renderEta() {
 function tickEtas() {
   const now=Date.now();
   $$('[data-eta-row]').forEach(el=>{
-    const secs=Math.ceil((Number(el.dataset.etaRow)-now)/1000), mu=el.nextElementSibling;
-    if (secs<=25) { el.textContent='已到達或離開'; if(mu) mu.textContent=''; }
-    else { el.textContent=fmtCountdown(secs*1000); if(mu) mu.textContent=''; }
+    const secs=Math.ceil((Number(el.dataset.etaRow)-now)/1000);
+    el.textContent=secs<=25?'已到達或離開':fmtCountdown(secs*1000);
   });
 }
 
