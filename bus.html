@@ -601,7 +601,7 @@ button,a,input,label,[role="button"]{touch-action:manipulation}
 <noscript><p style="text-align:center;padding:24px">請開啟 JavaScript 以查看實時班次及天氣。</p></noscript>
 <script>
 'use strict';
-const VERSION='2.0.0';
+const VERSION='2.0.1';
 /* ===== config ===== */
 const API = {
   routes: 'https://data.etabus.gov.hk/v1/transport/kmb/route/',
@@ -699,7 +699,7 @@ const state = {
   alertOn:false, alertMax:0, alertCount:0, soundOn:true, audioCtx:null, alertAudio:null, alertPool:[], alertIndex:0, audioUnlocked:false, dueSince:0, alertSuppressedTarget:null, alertStopped:false, userTargetChangeAt:0, wakeLock:null, wakeLockWanted:true, notifyEnabled:false, leaveNotifiedTarget:null, lastLeaveTarget:null, leavePendingTarget:null, skipAlertTarget:null,
   bgAudioOn:false, bgAudioEl:null, bgAudioURI:'', bgAlertTimer:null, bgAuto:false, bgAutoStarted:false, bgMetaKey:'', bgMetaIcon:'', tabId:(Math.random().toString(36).slice(2)+Date.now().toString(36)), arrivalPhase:false, arrivalPhaseTarget:null,
 };
-let etaToken=0, wxToken=0, hourlyToken=0, newsToken=0, routeNewsToken=0, toastTimer=null, alertTimer=null, bgLoopTimer=null;
+let etaToken=0, stopToken=0, wxToken=0, hourlyToken=0, newsToken=0, routeNewsToken=0, toastTimer=null, alertTimer=null, bgLoopTimer=null;
 function readJSON(k,f){ try { const s=localStorage.getItem(k); return s?JSON.parse(s):f; } catch { return f; } }
 function writeJSON(k,v){ try { localStorage.setItem(k,JSON.stringify(v)); } catch {} }
 function saveCurrent() { writeJSON(KEYS.current,{route:state.route,bound:state.bound,serviceType:state.serviceType}); }
@@ -1258,12 +1258,14 @@ async function ensureStopDetails(ids) {
   }));
 }
 async function loadStops() {
-  const key=routeKey();
+  const token=++stopToken, key=routeKey();
   state.stopsError=null;
   try {
     const j=await fetch(API.routeStop(state.route,state.bound,state.serviceType),{cache:'no-store'}).then(r=>r.json());
+    if (token!==stopToken) return;
     const rows=(j.data||[]).slice().sort((a,b)=>Number(a.seq)-Number(b.seq));
     await ensureStopDetails(rows.map(r=>r.stop));
+    if (token!==stopToken) return;
     state.stops=rows.map(r=>{
       const d=state.stopMap[r.stop]||{};
       return {id:r.stop,seq:Number(r.seq)||0,name:d.name||r.stop,lat:d.lat||null,lng:d.lng||null};
@@ -1277,8 +1279,10 @@ async function loadStops() {
     state.stopId=(pick||state.stops[0]).id;
     state.stopByKey[key]=state.stopId; writeJSON(KEYS.stopByKey,state.stopByKey);
   } catch (err) {
+    if (token!==stopToken) return;
     state.stops=[]; state.stopId=null; state.stopsError=err&&err.message||'network';
   }
+  if (token!==stopToken) return;
   renderBus();
 }
 function renderBus() {
