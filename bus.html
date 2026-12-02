@@ -384,7 +384,7 @@ button,a,input,label,[role="button"]{touch-action:manipulation}
       </div>
       <div class="service-tabs" id="serviceTabs" hidden></div>
       <div class="route-news-list" id="routeNewsList" hidden></div>
-      <div class="bus-help" id="busHelp" hidden>點下面任何一班車即可揀選；黃底深棕嗰班係目前選中，出門通知同動態島會跟住呢班計。如何改巴士路線：撳左上角路線編號，喺彈出視窗搜尋或揀路線；再撳「目前車站」揀站。常用路線可用卡底「＋ 儲存現況」存成場景。</div>
+      <div class="bus-help" id="busHelp" hidden>點下面任何一班車即可揀選；黃底深棕嗰班係目前選中，出門通知同動態島會跟住呢班計；揀中後會鎖定同一班，前面班次離開都唔會轉去其他班。如何改巴士路線：撳左上角路線編號，喺彈出視窗搜尋或揀路線；再撳「目前車站」揀站。常用路線可用卡底「＋ 儲存現況」存成場景。</div>
       <div class="segmented" id="dirTabs" role="tablist" aria-label="行車方向" data-active="O">
         <span class="seg-thumb" aria-hidden="true"></span>
         <button type="button" role="tab" data-bound="O" aria-selected="true">往終點</button>
@@ -571,7 +571,7 @@ button,a,input,label,[role="button"]{touch-action:manipulation}
 <noscript><p style="text-align:center;padding:24px">請開啟 JavaScript 以查看實時班次及天氣。</p></noscript>
 <script>
 'use strict';
-const VERSION='1.0.70';
+const VERSION='1.0.71';
 /* ===== config ===== */
 const API = {
   routes: 'https://data.etabus.gov.hk/v1/transport/kmb/route/',
@@ -659,7 +659,7 @@ const state = {
   route:'1', bound:'O', serviceType:'1',
   routeList:[], routeAt:0, stopMap:{}, stopMapReady:false,
   stops:[], stopId:null, stopByKey:{}, routePrefs:{}, stopsError:null,
-  etas:[], etaFetchedAt:0, etaLoading:false, etaError:null, selectedBus:0,
+  etas:[], etaFetchedAt:0, etaLoading:false, etaError:null, selectedBus:0, selectedEtaT:null,
   userPos:null, walkMin:5, walkPresets:[0,5,10,15],
   favRoutes:[], favStops:[], recentRoutes:[], scenes:[], activeScene:null,
   theme:'auto', simpleMode:false, weather:null, hourly:null, weatherLoc:'auto', hourlyStep:3,
@@ -1060,7 +1060,7 @@ function applyScene(id) {
   state.activeScene=id;
   saveCurrent(); writeJSON(KEYS.stopByKey,state.stopByKey); writeJSON(KEYS.walk,state.walkMin);
   try{localStorage.setItem(KEYS.activeScene,id)}catch{}
-  state.stops=[]; state.etas=[]; state.selectedBus=0; state.etaError=null;
+  state.stops=[]; state.etas=[]; state.selectedBus=0; state.selectedEtaT=null; state.etaError=null;
   rearmNotify(); renderScenes(); renderBus(); renderLeave();
   loadStops().then(()=>refreshEta()); loadHourly();
 }
@@ -1287,7 +1287,7 @@ function setRoute(route) {
   state.routePrefs[route]={bound,serviceType:st};
   saveCurrent(); writeJSON(KEYS.routePrefs,state.routePrefs); writeJSON(KEYS.recentRoutes||KEYS.recentRoutes,state.recentRoutes);
   clearSceneSelection();
-  state.stopId=state.stopByKey[routeKey()]||null; state.stops=[]; state.etas=[]; state.selectedBus=0; state.etaError=null;
+  state.stopId=state.stopByKey[routeKey()]||null; state.stops=[]; state.etas=[]; state.selectedBus=0; state.selectedEtaT=null; state.etaError=null;
   renderBus(); loadRouteNews(); closeSheet(); loadStops().then(()=>refreshEta()); loadHourly();
 }
 function setBound(bound) {
@@ -1298,14 +1298,14 @@ function setBound(bound) {
   if (!opts || String(opts.service_type)!==state.serviceType) state.serviceType=String(opts?.service_type||'1');
   state.routePrefs[state.route]={bound,serviceType:state.serviceType};
   writeJSON(KEYS.routePrefs,state.routePrefs); saveCurrent(); clearSceneSelection();
-  state.stopId=state.stopByKey[routeKey()]||null; state.stops=[]; state.etas=[]; state.selectedBus=0; state.etaError=null;
+  state.stopId=state.stopByKey[routeKey()]||null; state.stops=[]; state.etas=[]; state.selectedBus=0; state.selectedEtaT=null; state.etaError=null;
   renderBus(); loadRouteNews(); loadStops().then(()=>refreshEta()); loadHourly();
 }
 function setServiceType(st) {
   st=String(st); if (st===state.serviceType) return;
   state.serviceType=st; state.routePrefs[state.route]={bound:state.bound,serviceType:st};
   writeJSON(KEYS.routePrefs,state.routePrefs); saveCurrent(); clearSceneSelection();
-  state.stopId=state.stopByKey[routeKey()]||null; state.stops=[]; state.etas=[]; state.selectedBus=0; state.etaError=null;
+  state.stopId=state.stopByKey[routeKey()]||null; state.stops=[]; state.etas=[]; state.selectedBus=0; state.selectedEtaT=null; state.etaError=null;
   renderBus(); loadStops().then(()=>refreshEta()); loadHourly();
 }
 
@@ -1425,7 +1425,7 @@ function selectStop(id) {
   state.stopId=id; state.stopByKey[routeKey()]=id; writeJSON(KEYS.stopByKey,state.stopByKey);
   const sc=state.scenes.find(x=>x.id===state.activeScene);
   if (sc) { sc.stopId=id; writeJSON(KEYS.scenes,state.scenes); }
-  state.etas=[]; state.selectedBus=0; state.etaError=null;
+  state.etas=[]; state.selectedBus=0; state.selectedEtaT=null; state.etaError=null;
   renderBus(); closeSheet(); refreshEta(); loadHourly();
 }
 function locateForStops(autoSelect=false) {
@@ -1447,6 +1447,17 @@ function locateForStops(autoSelect=false) {
   },{enableHighAccuracy:true,timeout:10000,maximumAge:60000});
 }
 /* ===== ETA + integrated countdown ===== */
+function syncEtaSelection(list) {
+  if (!list.length) { state.selectedBus=0; state.selectedEtaT=null; return; }
+  const locked=state.selectedEtaT;
+  if (locked!=null && Number.isFinite(locked)) {
+    let best=-1, bestDiff=Infinity;
+    list.forEach((e,i)=>{ const d=Math.abs(e.t-locked); if(d<bestDiff){ bestDiff=d; best=i; } });
+    if (best>=0 && bestDiff<=120000) { state.selectedBus=best; state.selectedEtaT=list[best].t; return; }
+    state.selectedEtaT=null; state.selectedBus=0; return;
+  }
+  state.selectedBus=Math.min(Math.max(0,Number(state.selectedBus)||0),list.length-1);
+}
 async function refreshEta() {
   const token=++etaToken, stopId=state.stopId, route=state.route, bound=state.bound, st=state.serviceType;
   if (!stopId) { state.etaError='no-stop'; renderEta(); return; }
@@ -1463,16 +1474,16 @@ async function refreshEta() {
       .sort((a,b)=>a.t-b.t)
       .filter(e=>{ if(seen.has(e.t))return false; seen.add(e.t); return true; })
       .slice(0,3);
-    state.etas=list; state.selectedBus=Math.min(state.selectedBus,Math.max(0,list.length-1));
+    state.etas=list; syncEtaSelection(list);
     state.etaError=null; state.etaFetchedAt=Date.now();
     writeJSON(KEYS.etaCache,{at:state.etaFetchedAt,route,bound,serviceType:st,stopId,data:list});
   } catch(err) {
     if(token!==etaToken) return;
     const c=readJSON(KEYS.etaCache,null);
     if (c && c.stopId===stopId && c.route===route && c.bound===bound && String(c.serviceType)===String(st) && Array.isArray(c.data)) {
-      state.etas=c.data.filter(e=>e.t>Date.now()-30*60*1000);
+      state.etas=c.data.filter(e=>e.t>Date.now()-30*60*1000); syncEtaSelection(state.etas);
       state.etaFetchedAt=c.at; state.etaCacheUsed=true; state.etaError=err&&err.message||'network';
-    } else { state.etas=[]; state.etaError=err&&err.message||'network'; }
+    } else { state.etas=[]; state.selectedBus=0; state.selectedEtaT=null; state.etaError=err&&err.message||'network'; }
   } finally {
     if(token!==etaToken) return;
     state.etaLoading=false; $('#refreshBtn').classList.remove('loading'); renderEta(); tickEtas(); tickLeave();
@@ -2269,7 +2280,7 @@ function bindEvents() {
   }));
   $('#etaArea').addEventListener('click',(e)=>{
     const pick=e.target.closest('[data-eta-pick]');
-    if (pick) { state.selectedBus=Number(pick.dataset.etaPick)||0; rearmNotify(); renderEta(); tickEtas(); tickLeave(); return; }
+    if (pick) { const idx=Math.max(0,Math.min(Number(pick.dataset.etaPick)||0,state.etas.length-1)); state.selectedBus=idx; state.selectedEtaT=state.etas[idx]?.t??null; rearmNotify(); renderEta(); tickEtas(); tickLeave(); return; }
     const act=e.target.closest('[data-action]');
     if (!act) return;
     if (act.dataset.action==='retry') refreshEta();
