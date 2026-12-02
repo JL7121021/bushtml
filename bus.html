@@ -601,7 +601,7 @@ button,a,input,label,[role="button"]{touch-action:manipulation}
 <noscript><p style="text-align:center;padding:24px">請開啟 JavaScript 以查看實時班次及天氣。</p></noscript>
 <script>
 'use strict';
-const VERSION='2.0.1';
+const VERSION='2.1.0';
 /* ===== config ===== */
 const API = {
   routes: 'https://data.etabus.gov.hk/v1/transport/kmb/route/',
@@ -619,7 +619,7 @@ const KEYS = {
   walk:'hkbus.v2.walk', walkPresets:'hkbus.v2.walkPresets', alertRepeat:'hkbus.v2.alertRepeat', sound:'hkbus.v2.sound', bgAuto:'hkbus.v2.bgAuto', simpleMode:'hkbus.v2.simpleMode',
   pos:'hkbus.v2.pos', weather:'hkbus.v2.weather', hourly:'hkbus.v2.hourly', weatherLoc:'hkbus.v2.weatherLoc',
   hourlyStep:'hkbus.v2.hourlyStep', routeNews:'hkbus.v2.routeNews', newsVisible:'hkbus.v2.newsVisible', panelOrder:'hkbus.v2.panelOrder',
-  theme:'hkbus.v2.theme', a2hs:'hkbus.v2.a2hs', nearOn:'hkbus.v2.nearOn',
+  theme:'hkbus.v2.theme', a2hs:'hkbus.v2.a2hs', nearOn:'hkbus.v2.nearOn', nearCache:'hkbus.v2.nearCache',
   favRoutes:'hkbus.v2.favRoutes', favStops:'hkbus.v2.favStops', recentRoutes:'hkbus.v2.recentRoutes',
   scenes:'hkbus.v2.scenes', activeScene:'hkbus.v2.activeScene', alert:'hkbus.v2.alert', etaCache:'hkbus.v2.etaCache',
 };
@@ -687,7 +687,7 @@ const DEFAULT_PANEL_ORDER=['hourly','bus','leave','near','weather','news','test'
 const OLD_PANEL_ORDER=['bus','leave','weather','hourly','news'];
 const state = {
   route:'1', bound:'O', serviceType:'1',
-  routeList:[], routeAt:0, stopMap:{}, stopMapReady:false,
+  routeList:[], routeAt:0, stopMap:{}, stopMapReady:false, stopsList:null,
   stops:[], stopId:null, stopByKey:{}, routePrefs:{}, stopsError:null,
   etas:[], etaFetchedAt:0, etaLoading:false, etaError:null, selectedBus:0, selectedEtaT:null,
   userPos:null, walkMin:5, walkPresets:[0,5,10,15],
@@ -699,7 +699,7 @@ const state = {
   alertOn:false, alertMax:0, alertCount:0, soundOn:true, audioCtx:null, alertAudio:null, alertPool:[], alertIndex:0, audioUnlocked:false, dueSince:0, alertSuppressedTarget:null, alertStopped:false, userTargetChangeAt:0, wakeLock:null, wakeLockWanted:true, notifyEnabled:false, leaveNotifiedTarget:null, lastLeaveTarget:null, leavePendingTarget:null, skipAlertTarget:null,
   bgAudioOn:false, bgAudioEl:null, bgAudioURI:'', bgAlertTimer:null, bgAuto:false, bgAutoStarted:false, bgMetaKey:'', bgMetaIcon:'', tabId:(Math.random().toString(36).slice(2)+Date.now().toString(36)), arrivalPhase:false, arrivalPhaseTarget:null,
 };
-let etaToken=0, stopToken=0, wxToken=0, hourlyToken=0, newsToken=0, routeNewsToken=0, toastTimer=null, alertTimer=null, bgLoopTimer=null;
+let etaToken=0, stopToken=0, nearToken=0, stopsJsonPromise=null, wxToken=0, hourlyToken=0, newsToken=0, routeNewsToken=0, toastTimer=null, alertTimer=null, bgLoopTimer=null;
 function readJSON(k,f){ try { const s=localStorage.getItem(k); return s?JSON.parse(s):f; } catch { return f; } }
 function writeJSON(k,v){ try { localStorage.setItem(k,JSON.stringify(v)); } catch {} }
 function saveCurrent() { writeJSON(KEYS.current,{route:state.route,bound:state.bound,serviceType:state.serviceType}); }
@@ -830,6 +830,10 @@ function loadPrefs() {
   state.bgAuto=readJSON(KEYS.bgAuto,false)===true;
   state.simpleMode=readJSON(KEYS.simpleMode,false)===true;
   state.nearOn=readJSON(KEYS.nearOn,false)===true;
+  if (state.nearOn) {
+    const nc=readJSON(KEYS.nearCache,null);
+    if (nc && nc.at && Array.isArray(nc.stops) && nc.stops.length) { state.nearStops=nc.stops; state.nearAt=nc.at; }
+  }
   state.wakeLockWanted=true;
   state.scenes=readJSON(KEYS.scenes,null);
   if (!Array.isArray(state.scenes) || !state.scenes.length) {
@@ -1132,14 +1136,14 @@ async function bootstrap() {
   $('#versionTag').textContent='v'+VERSION;
   installIcons(); purgeLegacyPrefs(); loadPrefs(); applyTheme(state.theme); applySimpleMode(); applyPanelOrder(state.panelOrder); initCardDrag(); checkA2HS();
   bindEvents(); updateDateLabels(); renderScenes(); renderBus(); renderWalkPresets(); renderLeave(); renderNearby(); renderUtilityButtons(); renderNews(); renderTestStatus();
+  const stopMapJob=loadStopMap();
+  if (state.nearOn && state.userPos) loadNearbyEtas(true);
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(()=>{});
   if (state.wakeLockWanted) requestWakeLock(true);
-  await Promise.allSettled([loadRouteList(),loadStopMap(),loadWeather()]);
+  await Promise.allSettled([loadRouteList(),stopMapJob,loadWeather()]);
   ensureValidRoute(); renderBus(); loadRouteNews();
   await loadStops();
   refreshEta(); loadHourly();
-  renderNearby();
-  if (state.nearOn && state.userPos) loadNearbyEtas(true);
   setInterval(tick,1000);
   setInterval(keepMediaOwner,4000);
   setInterval(updateDateLabels,60000);
@@ -1234,11 +1238,39 @@ async function loadRouteList() {
     state.routeAt=Date.now(); writeJSON(KEYS.routes,{at:state.routeAt,data:state.routeList});
   } catch { state.routeList=(cached&&cached.data)||[]; }
 }
+async function loadStopsList() {
+  if (state.stopsList && state.stopsList.length) return state.stopsList;
+  if (stopsJsonPromise) return stopsJsonPromise;
+  stopsJsonPromise=(async()=>{
+    const j=await fetch('./stops.json',{cache:'force-cache'}).then(r=>{ if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); });
+    const list=[];
+    for (const a of (Array.isArray(j)?j:[])) {
+      if (!Array.isArray(a)||!a[0]) continue;
+      const lat=Number(a[2]), lng=Number(a[3]);
+      if (!Number.isFinite(lat)||!Number.isFinite(lng)) continue;
+      list.push({id:String(a[0]),name:a[1]||String(a[0]),lat,lng});
+    }
+    if (!list.length) throw new Error('empty stops');
+    state.stopsList=list;
+    return list;
+  })().catch(err=>{ stopsJsonPromise=null; throw err; });
+  return stopsJsonPromise;
+}
 async function loadStopMap() {
   const cached=readJSON(KEYS.stopMap,null);
   if (cached && cached.at && Date.now()-cached.at<DAY_MS && cached.data && Object.keys(cached.data).length>1000) {
     state.stopMap=cached.data; state.stopMapReady=true; return;
   }
+  if (cached) { try { localStorage.removeItem(KEYS.stopMap); } catch {} }
+  try {
+    const list=await loadStopsList();
+    if (list.length) {
+      const map={};
+      for (const s of list) map[s.id]={id:s.id,name:s.name,lat:s.lat,lng:s.lng};
+      state.stopMap=map; state.stopMapReady=true;
+      return;
+    }
+  } catch {}
   try {
     const j=await fetch(API.stops,{cache:'no-store'}).then(r=>r.json());
     const map={};
@@ -1573,10 +1605,23 @@ function nearbyStopList() {
   });
   return list;
 }
-function pickNearbyStops(pos, limit=4) {
-  const all=nearbyStopList();
+async function nearbyStopPool() {
+  if (state.stopsList && state.stopsList.length) return state.stopsList;
+  if (Object.keys(state.stopMap).length>1000) return nearbyStopList();
+  try { return await loadStopsList(); } catch {}
+  if (!Object.keys(state.stopMap).length) await loadStopMap();
+  return nearbyStopList();
+}
+function pickNearbyStops(pos, limit=4, pool=null) {
+  const all=pool||nearbyStopList();
   if (!all.length) return [];
-  const sorted=all.map(s=>({s,d:haversine(pos,s)})).sort((a,b)=>a.d-b.d);
+  const near=[];
+  for (const s of all) {
+    if (!Number.isFinite(s.lat)||!Number.isFinite(s.lng)) continue;
+    if (Math.abs(s.lat-pos.lat)<=0.025 && Math.abs(s.lng-pos.lng)<=0.025) near.push(s);
+  }
+  const scan=near.length>=limit?near:all;
+  const sorted=scan.map(s=>({s,d:haversine(pos,s)})).sort((a,b)=>a.d-b.d);
   const out=[];
   for (const x of sorted) {
     if (out.length>=limit) break;
@@ -1585,52 +1630,68 @@ function pickNearbyStops(pos, limit=4) {
   }
   return out;
 }
+async function fetchNearbyEtas(stopId) {
+  const c=new AbortController(), t=setTimeout(()=>c.abort(),5000);
+  try {
+    const j=await fetch(API.eta(stopId),{cache:'no-store',signal:c.signal}).then(r=>r.json());
+    const now=Date.now(), rows=[], seenRoutes=new Set();
+    const arr=(j.data||[]).map(e=>({route:String(e.route||''),dir:e.dir==='I'?'I':'O',svc:String(e.service_type||'1'),dest:e.dest_tc||'',t:new Date(e.eta).getTime()}))
+      .filter(e=>e.route && Number.isFinite(e.t) && e.t>now-45000)
+      .sort((a,b)=>a.t-b.t);
+    for (const e of arr) {
+      const k=e.route+'|'+e.dir;
+      if (seenRoutes.has(k)) continue;
+      seenRoutes.add(k); rows.push(e);
+      if (rows.length>=3) break;
+    }
+    return {rows};
+  } catch { return {rows:[],error:true}; }
+  finally { clearTimeout(t); }
+}
 async function loadNearbyEtas(force=false) {
   if (!state.userPos) return;
   if (state.nearLoading) return;
-  if (!force && state.nearAt && Date.now()-state.nearAt<15000) return;
+  if (!force && state.nearAt && Date.now()-state.nearAt<12000) return;
+  const token=++nearToken, pos={lat:state.userPos.lat,lng:state.userPos.lng};
   state.nearLoading=true; state.nearError=null; renderNearby();
   try {
-    if (Object.keys(state.stopMap).length<100) await loadStopMap();
-    const chosen=pickNearbyStops(state.userPos,4);
+    const pool=await nearbyStopPool();
+    if (token!==nearToken) return;
+    const chosen=pickNearbyStops(pos,4,pool);
     if (!chosen.length) throw new Error('未能取得車站座標，請稍後再試');
-    const results=await Promise.all(chosen.map(async ({s,d})=>{
-      try {
-        const j=await fetch(API.eta(s.id),{cache:'no-store'}).then(r=>r.json());
-        const now=Date.now(), rows=[], seenRoutes=new Set();
-        const arr=(j.data||[]).map(e=>({route:String(e.route||''),dir:e.dir==='I'?'I':'O',svc:String(e.service_type||'1'),dest:e.dest_tc||'',t:new Date(e.eta).getTime()}))
-          .filter(e=>e.route && Number.isFinite(e.t) && e.t>now-45000)
-          .sort((a,b)=>a.t-b.t);
-        for (const e of arr) {
-          const k=e.route+'|'+e.dir;
-          if (seenRoutes.has(k)) continue;
-          seenRoutes.add(k); rows.push(e);
-          if (rows.length>=3) break;
-        }
-        return {id:s.id,name:s.name,d,rows};
-      } catch { return {id:s.id,name:s.name,d,rows:[],error:true}; }
-    }));
-    if (results.every(r=>r.error)) throw new Error('未能取得附近班次，請稍後重試');
-    state.nearStops=results; state.nearAt=Date.now();
-  } catch(err) {
-    state.nearError=err&&err.message||'network';
-  } finally {
+    const oldRows=new Map(state.nearStops.map(x=>[x.id,x.rows]));
+    state.nearStops=chosen.map(({s,d})=>({id:s.id,name:s.name,d,rows:Array.isArray(oldRows.get(s.id))?oldRows.get(s.id):null}));
     state.nearLoading=false; renderNearby();
+    await Promise.all(chosen.map(async ({s})=>{
+      const res=await fetchNearbyEtas(s.id);
+      if (token!==nearToken) return;
+      const st=state.nearStops.find(x=>x.id===s.id);
+      if (st) { st.rows=res.rows; st.error=res.error; }
+      renderNearby();
+    }));
+    if (token!==nearToken) return;
+    state.nearAt=Date.now();
+    writeJSON(KEYS.nearCache,{lat:pos.lat,lng:pos.lng,at:state.nearAt,stops:state.nearStops});
+  } catch(err) {
+    if (token===nearToken) state.nearError=err&&err.message||'network';
+  } finally {
+    if (token===nearToken) { state.nearLoading=false; renderNearby(); }
   }
 }
 function renderNearby() {
   const box=$('#nearbyArea'), note=$('#nearbyNote'), btn=$('#nearLocateBtn');
   if (!box) return;
-  if (note) note.textContent=state.nearAt?`更新於 ${timeWithSec(state.nearAt)}`:(state.userPos?'已定位':'未定位');
+  if (note) note.textContent=state.nearLoading?(state.nearStops.length?'更新中…':'定位中…'):(state.nearAt?`更新於 ${timeWithSec(state.nearAt)}`:(state.userPos?'已定位':'未定位'));
   if (btn) { btn.textContent=state.nearOn?'更新':'定位'; btn.disabled=state.nearLoading; }
-  if (state.nearLoading) { box.innerHTML='<p class="near-empty">正在搵附近車站同班次…</p>'; return; }
+  if (state.nearLoading && !state.nearStops.length) { box.innerHTML='<p class="near-empty">正在搵附近車站…</p>'; return; }
   if (state.nearError) { box.innerHTML=`<p class="near-empty">${esc(state.nearError)} · <button class="link-btn" type="button" data-near-retry="1">重試</button></p>`; return; }
   if (!state.nearOn) { box.innerHTML='<p class="near-empty">按右上角「定位」，搵你附近嘅車站同即將到站嘅九巴路線。</p>'; return; }
   if (!state.nearStops.length) { box.innerHTML='<p class="near-empty">附近暫時搵唔到車站，試下再定位。</p>'; return; }
   box.innerHTML=state.nearStops.map(st=>{
-    const rows=st.rows.length
-      ? st.rows.map(e=>`<button class="near-row" type="button" data-near-go="${esc(st.id)}" data-near-route="${esc(e.route)}" data-near-dir="${esc(e.dir)}" data-near-svc="${esc(e.svc)}"><span class="near-route">${esc(e.route)}</span><span class="near-dest">${esc(e.dest||'—')}</span><span class="near-count" data-near-eta="${e.t}">--:--</span><span class="near-time">[${timeOf(e.t)}]</span></button>`).join('')
-      : `<p class="near-row-empty">${st.error?'暫時未能取得班次':'暫時沒有班次'}</p>`;
+    let rows;
+    if (st.rows===null || st.rows===undefined) rows='<p class="near-row-empty">載入班次…</p>';
+    else if (st.rows.length) rows=st.rows.map(e=>`<button class="near-row" type="button" data-near-go="${esc(st.id)}" data-near-route="${esc(e.route)}" data-near-dir="${esc(e.dir)}" data-near-svc="${esc(e.svc)}"><span class="near-route">${esc(e.route)}</span><span class="near-dest">${esc(e.dest||'—')}</span><span class="near-count" data-near-eta="${e.t}">--:--</span><span class="near-time">[${timeOf(e.t)}]</span></button>`).join('');
+    else rows=`<p class="near-row-empty">${st.error?'暫時未能取得班次':'暫時沒有班次'}</p>`;
     return `<div class="near-stop"><div class="near-stop-head"><span class="near-stop-name">${esc(st.name)}</span><span class="near-stop-dist">${fmtDistance(st.d)}</span></div>${rows}</div>`;
   }).join('');
   tickNear();
@@ -1643,19 +1704,41 @@ function tickNear() {
     el.classList.toggle('due',due);
   });
 }
+function useNearbyPosition(next) {
+  const prev=state.userPos;
+  const moved=!prev||haversine(prev,next)>120;
+  state.userPos=next; state.pos=next; state.nearOn=true;
+  writeJSON(KEYS.pos,next); writeJSON(KEYS.nearOn,true);
+  if (moved && state.nearLoading) { nearToken++; state.nearLoading=false; }
+  if (moved) loadNearbyEtas(true);
+  else loadNearbyEtas();
+}
 function locateNearby() {
   if (!navigator.geolocation) { toast('此裝置不支援定位'); return; }
   if (state.nearLoading) return;
-  state.nearLoading=true; state.nearError=null; renderNearby();
+  state.nearError=null;
+  if (state.userPos) {
+    state.nearOn=true; writeJSON(KEYS.nearOn,true);
+    loadNearbyEtas(true);
+    navigator.geolocation.getCurrentPosition(
+      (pos)=>useNearbyPosition({lat:pos.coords.latitude,lng:pos.coords.longitude}),
+      ()=>{},
+      {enableHighAccuracy:false,timeout:5000,maximumAge:180000}
+    );
+    return;
+  }
+  state.nearLoading=true; renderNearby();
+  let done=false;
+  const timer=setTimeout(()=>{
+    if (done) return;
+    done=true; state.nearLoading=false;
+    state.nearError='定位較慢，請再試一次或檢查定位權限';
+    renderNearby();
+  },7000);
   navigator.geolocation.getCurrentPosition(
-    (pos)=>{
-      state.userPos={lat:pos.coords.latitude,lng:pos.coords.longitude};
-      state.nearOn=true; state.nearLoading=false;
-      writeJSON(KEYS.pos,state.userPos); writeJSON(KEYS.nearOn,true);
-      loadNearbyEtas(true);
-    },
-    (err)=>{ state.nearLoading=false; state.nearError=err&&err.code===1?'定位權限被拒，請喺瀏覽器設定開啟定位':'定位失敗，請稍後再試'; renderNearby(); },
-    {enableHighAccuracy:true,timeout:12000,maximumAge:60000}
+    (pos)=>{ if(done) return; done=true; clearTimeout(timer); state.nearLoading=false; useNearbyPosition({lat:pos.coords.latitude,lng:pos.coords.longitude}); },
+    (err)=>{ if(done) return; done=true; clearTimeout(timer); state.nearLoading=false; state.nearError=err&&err.code===1?'定位權限被拒，請喺瀏覽器設定開啟定位':'定位失敗，請稍後再試'; renderNearby(); },
+    {enableHighAccuracy:false,timeout:6000,maximumAge:300000}
   );
 }
 function goToNearbyStop(stopId, route, dir, svc) {
