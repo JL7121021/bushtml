@@ -254,13 +254,17 @@ button,a,input,label,[role="button"]{touch-action:manipulation}
 .near-locate{flex:none;border:0;border-radius:999px;padding:6px 10px;background:var(--surface);box-shadow:var(--out-xs);color:var(--accent);font-size:10.5px;font-weight:750;white-space:nowrap}
 .near-locate:active{box-shadow:var(--in-sm)}
 .near-locate[disabled]{opacity:.5}
+.near-clear{flex:none;border:0;border-radius:999px;padding:6px 10px;background:var(--surface);box-shadow:var(--out-xs);color:var(--ink3);font-size:10.5px;font-weight:700;white-space:nowrap}
+.near-clear:active{box-shadow:var(--in-sm)}
 .near-hint{margin:0 0 6px;font-size:10px;color:var(--ink3);line-height:1.45}
 .near-area{display:flex;flex-direction:column;gap:6px}
 .near-empty{margin:2px 1px;font-size:11px;color:var(--ink3);line-height:1.5}
 .near-stop{padding:6px 8px;border-radius:12px;background:var(--surface);box-shadow:var(--in-sm)}
 .near-stop-head{display:flex;align-items:baseline;gap:6px;margin-bottom:2px}
-.near-stop-name{font-size:12px;font-weight:750;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.near-stop-dist{margin-left:auto;font-size:9.5px;color:var(--ink3);white-space:nowrap;font-variant-numeric:tabular-nums}
+.near-stop-name{font-size:12px;font-weight:750;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1}
+.near-stop-dist{flex:none;font-size:9.5px;color:var(--ink3);white-space:nowrap;font-variant-numeric:tabular-nums}
+.near-stop-wait{flex:none;margin-left:auto;font-size:9.5px;color:var(--ink3);white-space:nowrap;font-variant-numeric:tabular-nums}
+.near-stop-wait b{color:var(--amber);font-weight:800}
 .near-row{display:flex;align-items:center;gap:6px;width:100%;border:0;background:none;padding:5px 0;border-top:1px solid var(--line);text-align:left;font-size:11px}
 .near-route{flex:none;min-width:34px;padding:2px 6px;border-radius:7px;background:#f5b301;color:#241600;font-weight:800;font-size:11.5px;text-align:center;font-variant-numeric:tabular-nums}
 .near-dest{flex:1;min-width:0;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -377,6 +381,7 @@ button,a,input,label,[role="button"]{touch-action:manipulation}
       <span class="hero-date" id="heroDate">—</span>
       <button class="theme-btn" id="simpleBtn" type="button" aria-label="切換簡單模式" title="簡單模式" aria-pressed="false">⚒</button>
       <button class="theme-btn" id="themeBtn" type="button" aria-label="切換主題" title="切換主題">◐</button>
+      <button class="theme-btn" id="islandBtn" type="button" aria-pressed="false" aria-label="開啟動態島" title="動態島：關"><svg class="ico" aria-hidden="true"><use href="#i-island"></use></svg></button>
       <button class="theme-btn" id="settingsBtn" type="button" aria-label="設定" title="設定">⋮</button>
     </div>
     <div class="a2hs" id="a2hsTip" hidden>
@@ -469,10 +474,11 @@ button,a,input,label,[role="button"]{touch-action:manipulation}
         <div class="head-ico" aria-hidden="true">📍</div>
         <h2 id="nearTitle">附近巴士</h2>
         <span class="head-note" id="nearbyNote">未定位</span>
+        <button class="near-clear" id="nearClearBtn" type="button" hidden>清除</button>
         <button class="near-locate" id="nearLocateBtn" type="button">定位</button>
         <button class="drag-handle" type="button" data-drag-panel="near" aria-label="拖動排序附近巴士" title="拖動排序"><svg class="ico" aria-hidden="true"><use href="#i-grip"></use></svg></button>
       </div>
-      <p class="near-hint" id="nearbyHint">用定位搵最近 4 個不同車站同即將到站路線；同名車站會取最近一個。撳任何一班可直接跳去該路線。</p>
+      <p class="near-hint" id="nearbyHint">用定位搵最近 10 個不同車站同即將到站路線；同名車站會取最近一個。撳任何一班可直接跳去該路線。</p>
       <div id="nearbyArea" class="near-area" aria-label="附近車站及班次"></div>
     </section>
 
@@ -560,10 +566,7 @@ button,a,input,label,[role="button"]{touch-action:manipulation}
   <div class="grab" aria-hidden="true"></div>
   <div class="sheet-head"><h2 id="settingsTitle">設定</h2><button class="close-btn" type="button" data-close-sheet aria-label="關閉">✕</button></div>
   <div class="sheet-body">
-    <div class="settings-row">
-      <div class="settings-copy"><strong>動態島</strong><small>讓提示音在鎖屏／背景仍會響；不需每日切換，費電時可關閉</small></div>
-      <button class="island-toggle" id="islandBtn" type="button" aria-pressed="false" aria-label="開啟動態島">🏝️ 動態島：關</button>
-    </div>
+    <p class="settings-copy" style="margin:0"><small>動態島開關已搬到頁面頂部右上角（島嶼圖示）。</small></p>
   </div>
 </section>
 <section class="sheet" id="stopSheet" role="dialog" aria-modal="true" aria-labelledby="stopSheetTitle" hidden>
@@ -601,7 +604,7 @@ button,a,input,label,[role="button"]{touch-action:manipulation}
 <noscript><p style="text-align:center;padding:24px">請開啟 JavaScript 以查看實時班次及天氣。</p></noscript>
 <script>
 'use strict';
-const VERSION='2.1.0';
+const VERSION='2.2.0';
 /* ===== config ===== */
 const API = {
   routes: 'https://data.etabus.gov.hk/v1/transport/kmb/route/',
@@ -905,7 +908,7 @@ function renderUtilityButtons() {
   const notifyBtn=$('#notifyBtn'), islandBtn=$('#islandBtn'), soundBtn=$('#soundBtn'), stopBtn=$('#alertStopBtn');
   if (notifyBtn) { const on=!!state.notifyEnabled; const perm=('Notification' in window)?Notification.permission:'unsupported'; const extra=(on&&perm!=='granted')?'（'+(perm==='denied'?'已封鎖':'未授權')+'）':''; const label='出門通知：'+(on?'開':'關')+extra; const use=notifyBtn.querySelector('use'); if(use) use.setAttribute('href',on?'#i-bell':'#i-bell-off'); notifyBtn.setAttribute('aria-pressed',String(on)); notifyBtn.setAttribute('aria-label',label); notifyBtn.setAttribute('title',label+(on?' · 按此關閉':' · 按此開啟')); }
   const mediaOn=!!state.bgAudioOn;
-  if (islandBtn) { islandBtn.textContent=mediaOn?'🏝️ 動態島：開':'🏝️ 動態島：關'; islandBtn.setAttribute('aria-pressed',String(mediaOn)); islandBtn.setAttribute('aria-label',mediaOn?'關閉動態島':'開啟動態島'); }
+  if (islandBtn) { islandBtn.setAttribute('aria-pressed',String(mediaOn)); islandBtn.setAttribute('aria-label',mediaOn?'關閉動態島':'開啟動態島'); islandBtn.setAttribute('title',mediaOn?'動態島：開':'動態島：關'); }
   if (soundBtn) { const on=state.soundOn!==false; const use=soundBtn.querySelector('use'); if(use) use.setAttribute('href',on?'#i-volume':'#i-volume-off'); const label='出門提示音：'+(on?'開':'關'); soundBtn.setAttribute('aria-pressed',String(on)); soundBtn.setAttribute('aria-label',(on?'關閉':'開啟')+'出門提示音'); soundBtn.setAttribute('title',label+(on?' · 按此關閉':' · 按此開啟')); }
   if (stopBtn) {
     const show=!!state.alertOn||!!state.testAlertInterval;
@@ -1612,7 +1615,7 @@ async function nearbyStopPool() {
   if (!Object.keys(state.stopMap).length) await loadStopMap();
   return nearbyStopList();
 }
-function pickNearbyStops(pos, limit=4, pool=null) {
+function pickNearbyStops(pos, limit=10, pool=null) {
   const all=pool||nearbyStopList();
   if (!all.length) return [];
   const near=[];
@@ -1657,18 +1660,23 @@ async function loadNearbyEtas(force=false) {
   try {
     const pool=await nearbyStopPool();
     if (token!==nearToken) return;
-    const chosen=pickNearbyStops(pos,4,pool);
+    const chosen=pickNearbyStops(pos,10,pool);
     if (!chosen.length) throw new Error('未能取得車站座標，請稍後再試');
     const oldRows=new Map(state.nearStops.map(x=>[x.id,x.rows]));
     state.nearStops=chosen.map(({s,d})=>({id:s.id,name:s.name,d,rows:Array.isArray(oldRows.get(s.id))?oldRows.get(s.id):null}));
     state.nearLoading=false; renderNearby();
-    await Promise.all(chosen.map(async ({s})=>{
-      const res=await fetchNearbyEtas(s.id);
-      if (token!==nearToken) return;
-      const st=state.nearStops.find(x=>x.id===s.id);
-      if (st) { st.rows=res.rows; st.error=res.error; }
-      renderNearby();
-    }));
+    const queue=chosen.slice();
+    const worker=async()=>{
+      while(queue.length){
+        const {s}=queue.shift();
+        const res=await fetchNearbyEtas(s.id);
+        if (token!==nearToken) return;
+        const st=state.nearStops.find(x=>x.id===s.id);
+        if (st) { st.rows=res.rows; st.error=res.error; }
+        renderNearby();
+      }
+    };
+    await Promise.all([worker(),worker(),worker(),worker()]);
     if (token!==nearToken) return;
     state.nearAt=Date.now();
     writeJSON(KEYS.nearCache,{lat:pos.lat,lng:pos.lng,at:state.nearAt,stops:state.nearStops});
@@ -1678,11 +1686,26 @@ async function loadNearbyEtas(force=false) {
     if (token===nearToken) { state.nearLoading=false; renderNearby(); }
   }
 }
+function clearNearbyRecord() {
+  nearToken++; state.nearLoading=false; state.nearError=null; state.nearStops=[]; state.nearAt=0; state.nearOn=false;
+  writeJSON(KEYS.nearOn,false);
+  try { localStorage.removeItem(KEYS.nearCache); } catch {}
+  renderNearby(); toast('已清除附近記錄');
+}
+function nearWaitLabel(st) {
+  if (!Array.isArray(st.rows)) return '<span class="near-stop-wait">載入中</span>';
+  if (!st.rows.length) return `<span class="near-stop-wait">${st.error?'未能取得':'暫無班次'}</span>`;
+  const now=Date.now(), minMs=Math.min(...st.rows.map(r=>r.t-now));
+  if (minMs<=25000) return '<span class="near-stop-wait"><b>即將到站</b></span>';
+  const mins=Math.max(1,Math.ceil(minMs/60000));
+  return `<span class="near-stop-wait">最快 <b>${mins} 分鐘</b></span>`;
+}
 function renderNearby() {
-  const box=$('#nearbyArea'), note=$('#nearbyNote'), btn=$('#nearLocateBtn');
+  const box=$('#nearbyArea'), note=$('#nearbyNote'), btn=$('#nearLocateBtn'), clearBtn=$('#nearClearBtn');
   if (!box) return;
   if (note) note.textContent=state.nearLoading?(state.nearStops.length?'更新中…':'定位中…'):(state.nearAt?`更新於 ${timeWithSec(state.nearAt)}`:(state.userPos?'已定位':'未定位'));
   if (btn) { btn.textContent=state.nearOn?'更新':'定位'; btn.disabled=state.nearLoading; }
+  if (clearBtn) clearBtn.hidden=!(state.nearOn || state.nearStops.length || state.nearAt || state.nearError);
   if (state.nearLoading && !state.nearStops.length) { box.innerHTML='<p class="near-empty">正在搵附近車站…</p>'; return; }
   if (state.nearError) { box.innerHTML=`<p class="near-empty">${esc(state.nearError)} · <button class="link-btn" type="button" data-near-retry="1">重試</button></p>`; return; }
   if (!state.nearOn) { box.innerHTML='<p class="near-empty">按右上角「定位」，搵你附近嘅車站同即將到站嘅九巴路線。</p>'; return; }
@@ -1692,7 +1715,7 @@ function renderNearby() {
     if (st.rows===null || st.rows===undefined) rows='<p class="near-row-empty">載入班次…</p>';
     else if (st.rows.length) rows=st.rows.map(e=>`<button class="near-row" type="button" data-near-go="${esc(st.id)}" data-near-route="${esc(e.route)}" data-near-dir="${esc(e.dir)}" data-near-svc="${esc(e.svc)}"><span class="near-route">${esc(e.route)}</span><span class="near-dest">${esc(e.dest||'—')}</span><span class="near-count" data-near-eta="${e.t}">--:--</span><span class="near-time">[${timeOf(e.t)}]</span></button>`).join('');
     else rows=`<p class="near-row-empty">${st.error?'暫時未能取得班次':'暫時沒有班次'}</p>`;
-    return `<div class="near-stop"><div class="near-stop-head"><span class="near-stop-name">${esc(st.name)}</span><span class="near-stop-dist">${fmtDistance(st.d)}</span></div>${rows}</div>`;
+    return `<div class="near-stop"><div class="near-stop-head"><span class="near-stop-name">${esc(st.name)}</span><span class="near-stop-dist">${fmtDistance(st.d)}</span>${nearWaitLabel(st)}</div>${rows}</div>`;
   }).join('');
   tickNear();
 }
@@ -2433,6 +2456,7 @@ function bindEvents() {
   $('#stopBtn').addEventListener('click',openStopSheet);
   $('#locMainBtn').addEventListener('click',()=>locateForStops(true));
   $('#nearLocateBtn').addEventListener('click',locateNearby);
+  $('#nearClearBtn').addEventListener('click',clearNearbyRecord);
   $('#nearbyArea').addEventListener('click',(e)=>{
     const retry=e.target.closest('[data-near-retry]');
     if (retry) { state.userPos?loadNearbyEtas(true):locateNearby(); return; }
