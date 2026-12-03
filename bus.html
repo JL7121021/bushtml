@@ -620,7 +620,7 @@ button,a,input,label,[role="button"]{touch-action:manipulation}
 <noscript><p style="text-align:center;padding:24px">請開啟 JavaScript 以查看實時班次及天氣。</p></noscript>
 <script>
 'use strict';
-const VERSION='2.2.1';
+const VERSION='2.2.2';
 /* ===== config ===== */
 const API = {
   routes: 'https://data.etabus.gov.hk/v1/transport/kmb/route/',
@@ -976,6 +976,9 @@ async function sendLeaveNotification(title, body) {
   return false;
 }
 function isStandalone(){ return navigator.standalone===true || (window.matchMedia&&matchMedia('(display-mode: standalone)').matches); }
+function isIOSDevice(){ return /iphone|ipad|ipod/i.test(navigator.userAgent||'') || (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1); }
+function locationDeniedMessage(){ if (isStandalone()) return '定位權限被拒，請到 iOS 設定 > 私隱與保安 > 定位服務檢查此 App 權限'; return isIOSDevice() ? '定位權限被拒。Safari 網頁定位較受限，建議先「加入主畫面」再開啟定位。' : '定位權限被拒，請喺瀏覽器設定開啟定位'; }
+function suggestAddToHome(){ if (isStandalone() || readJSON(KEYS.a2hs,false)===true) return; const tip=$('#a2hsTip'); if (tip) tip.hidden=false; }
 function renderTestStatus() {
   const el=$('#testStatus'); if(!el) return;
   const sw=('serviceWorker' in navigator)?'就緒':'不支援';
@@ -1535,7 +1538,8 @@ function locateForStops(autoSelect=false) {
     } else toast('已按距離排列車站');
   },err=>{
     if (btn) btn.disabled=false; if (label) label.textContent='用我的位置分開車站';
-    toast(err&&err.code===1?'未獲授權使用位置':'無法取得位置');
+    if (err&&err.code===1) { suggestAddToHome(); toast(locationDeniedMessage()); }
+    else toast('無法取得位置，請稍後再試');
   },{enableHighAccuracy:true,timeout:10000,maximumAge:60000});
 }
 /* ===== ETA + integrated countdown ===== */
@@ -1776,7 +1780,7 @@ function locateNearby() {
   },7000);
   navigator.geolocation.getCurrentPosition(
     (pos)=>{ if(done) return; done=true; clearTimeout(timer); state.nearLoading=false; useNearbyPosition({lat:pos.coords.latitude,lng:pos.coords.longitude}); },
-    (err)=>{ if(done) return; done=true; clearTimeout(timer); state.nearLoading=false; state.nearError=err&&err.code===1?'定位權限被拒，請喺瀏覽器設定開啟定位':'定位失敗，請稍後再試'; renderNearby(); },
+    (err)=>{ if(done) return; done=true; clearTimeout(timer); state.nearLoading=false; if (err&&err.code===1) { suggestAddToHome(); state.nearError=locationDeniedMessage(); } else state.nearError='定位失敗，請稍後再試'; renderNearby(); },
     {enableHighAccuracy:false,timeout:6000,maximumAge:300000}
   );
 }
