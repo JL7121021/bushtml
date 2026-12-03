@@ -622,7 +622,7 @@ button,a,input,label,[role="button"]{touch-action:manipulation}
 <noscript><p style="text-align:center;padding:24px">請開啟 JavaScript 以查看實時班次及天氣。</p></noscript>
 <script>
 'use strict';
-const VERSION='2.2.6';
+const VERSION='2.2.7';
 /* ===== config ===== */
 const API = {
   routes: 'https://data.etabus.gov.hk/v1/transport/kmb/route/',
@@ -1972,12 +1972,16 @@ function tickLeave() {
   }
   const notifyYellow=!!state.notifyEnabled && !state.alertStopped && !state.arrivalPhase && !state.alertSuppressedTarget && !state.alertOn;
   panel.classList.toggle('notify-on', notifyYellow);
-  if (!state.notifyEnabled) { digits='--:--'; clock='—'; spoken='出門通知未開啟'; }
+  if (!state.notifyEnabled) {
+    digits='--:--';
+    clock=valid?`(${timeOf(target)})`:'—';
+    spoken='出門通知未開啟';
+  }
   count.textContent=digits;
-  if (stateEl) stateEl.textContent=state.notifyEnabled?({wait:'後出門：',prep:'後出發：',leave:'後出門：',arrive:'後到站：',arrived:'已到站'})[phase]:'';
+  if (stateEl) stateEl.textContent=state.notifyEnabled?({wait:'後出門：',prep:'後出發：',leave:'後出門：',arrive:'後到站：',arrived:'已到站'})[phase]:(valid?'通知已關':'');
   if (unitEl) unitEl.textContent=state.notifyEnabled?((phase==='wait'||phase==='arrived')?'':'分鐘'):'';
   if (clockEl) clockEl.textContent=clock;
-  if (note) note.textContent=info.sub;
+  if (note) note.textContent=(!state.notifyEnabled&&valid&&info.sub)?`${info.sub} · 通知未開啟`:info.sub;
   if (a11y && a11y.textContent!==spoken) a11y.textContent=spoken;
   updateBgMetadata(info);
 }
