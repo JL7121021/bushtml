@@ -332,7 +332,6 @@ button,a,input,label,[role="button"]{touch-action:manipulation}
   .app{max-width:min(1100px,100vw);padding-left:max(12px,env(safe-area-inset-left));padding-right:max(12px,env(safe-area-inset-right));padding-top:calc(6px + env(safe-area-inset-top))}
   .stack{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:start}
   .stack > .card{min-width:0}
-  #panelBus,#panelHourly,#panelNews,#panelTest{grid-column:1 / -1}
   .card{padding:10px}
   .hero{padding:0 2px}
   .wx-hours{max-width:100%}
@@ -620,7 +619,7 @@ button,a,input,label,[role="button"]{touch-action:manipulation}
 <noscript><p style="text-align:center;padding:24px">請開啟 JavaScript 以查看實時班次及天氣。</p></noscript>
 <script>
 'use strict';
-const VERSION='2.2.2';
+const VERSION='2.2.3';
 /* ===== config ===== */
 const API = {
   routes: 'https://data.etabus.gov.hk/v1/transport/kmb/route/',
