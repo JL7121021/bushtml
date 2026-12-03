@@ -61,7 +61,7 @@ body{margin:0;min-height:100dvh;background:var(--bg-grad);background-attachment:
 button,input{font-family:inherit} button{cursor:pointer;color:inherit} button:active{transform:scale(.975)}
 .ico{display:inline-block;width:1em;height:1em;flex:none;vertical-align:-.14em;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .ico.solid{fill:currentColor;stroke:none}
-.app{max-width:500px;margin:0 auto;box-sizing:border-box;padding:calc(8px + env(safe-area-inset-top)) 12px calc(16px + env(safe-area-inset-bottom))}
+.app{max-width:500px;margin:0 auto;box-sizing:border-box;padding:calc(8px + env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) calc(16px + env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
 
 /* header */
 .hero{padding:0 3px}.hero-top{display:flex;align-items:center;gap:6px}
@@ -328,6 +328,22 @@ button,a,input,label,[role="button"]{touch-action:manipulation}
 .footer-utilities{margin:0 0 10px}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:8px}
 @media(max-width:380px){.ride-count{font-size:33px}.ride-panel{padding:10px}.card{padding:12px}}
+@media(orientation:landscape){
+  .app{max-width:min(1100px,100vw);padding-left:max(12px,env(safe-area-inset-left));padding-right:max(12px,env(safe-area-inset-right));padding-top:calc(6px + env(safe-area-inset-top))}
+  .stack{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:start}
+  .stack > .card{min-width:0}
+  #panelBus,#panelHourly,#panelNews,#panelTest{grid-column:1 / -1}
+  .card{padding:10px}
+  .hero{padding:0 2px}
+  .wx-hours{max-width:100%}
+  .sheet{max-height:92dvh}
+}
+@media(orientation:landscape) and (max-height:520px){
+  .app{padding-bottom:calc(10px + env(safe-area-inset-bottom))}
+  .card-head{margin-bottom:5px}
+  .ride-count{font-size:34px}
+  .near-stop{padding:5px 7px}
+}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}}
 </style>
 </head>
@@ -604,7 +620,7 @@ button,a,input,label,[role="button"]{touch-action:manipulation}
 <noscript><p style="text-align:center;padding:24px">請開啟 JavaScript 以查看實時班次及天氣。</p></noscript>
 <script>
 'use strict';
-const VERSION='2.2.0';
+const VERSION='2.2.1';
 /* ===== config ===== */
 const API = {
   routes: 'https://data.etabus.gov.hk/v1/transport/kmb/route/',
@@ -863,7 +879,7 @@ function installIcons() {
   const svg="<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'><rect width='512' height='512' rx='112' fill='#f5b301'/><rect x='118' y='92' width='276' height='320' rx='58' fill='#fff'/><rect x='146' y='126' width='220' height='188' rx='30' fill='#a86a00'/><circle cx='180' cy='352' r='30' fill='#3d2b00'/><circle cx='332' cy='352' r='30' fill='#3d2b00'/><path d='M168 214h176' stroke='#fff' stroke-width='18' stroke-linecap='round'/></svg>";
   const uri='data:image/svg+xml,'+encodeURIComponent(svg);
   $('#favicon').href=uri;
-  const manifest={name:'巴士到站 · 香港天氣 · 出門口倒數',short_name:'巴士 · HK',start_url:'.',scope:'.',display:'standalone',orientation:'portrait',background_color:'#e9eef5',theme_color:'#e9eef5',description:'九巴／龍運到站、天氣同出門口倒數。',icons:[{src:uri,sizes:'any',type:'image/svg+xml',purpose:'any maskable'}]};
+  const manifest={name:'巴士到站 · 香港天氣 · 出門口倒數',short_name:'巴士 · HK',start_url:'.',scope:'.',display:'standalone',orientation:'any',background_color:'#e9eef5',theme_color:'#e9eef5',description:'九巴／龍運到站、天氣同出門口倒數。',icons:[{src:uri,sizes:'any',type:'image/svg+xml',purpose:'any maskable'}]};
   $('#manifestLink').href='data:application/manifest+json,'+encodeURIComponent(JSON.stringify(manifest));
   try {
     const c=document.createElement('canvas'); c.width=c.height=180; const g=c.getContext('2d');
