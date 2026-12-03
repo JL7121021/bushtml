@@ -619,7 +619,7 @@ button,a,input,label,[role="button"]{touch-action:manipulation}
 <noscript><p style="text-align:center;padding:24px">請開啟 JavaScript 以查看實時班次及天氣。</p></noscript>
 <script>
 'use strict';
-const VERSION='2.2.3';
+const VERSION='2.2.4';
 /* ===== config ===== */
 const API = {
   routes: 'https://data.etabus.gov.hk/v1/transport/kmb/route/',
@@ -766,8 +766,23 @@ function initCardDrag() {
     const el=id?document.querySelector(`[data-panel="${id}"]`):null;
     if(el) el.classList.add(to<order.length?'drop-before':'drop-after');
   };
+  const autoScroll=()=>{
+    if(!drag) return;
+    const edge=72, maxSpeed=18, y=drag.lastY, h=window.innerHeight;
+    let dy=0;
+    if (y < edge) dy = -Math.ceil(maxSpeed * (1 - Math.max(0,y) / edge));
+    else if (y > h - edge) dy = Math.ceil(maxSpeed * (1 - Math.max(0,h-y) / edge));
+    if (dy) {
+      window.scrollBy(0, dy);
+      drag.startY -= dy;
+      drag.card.style.transform=`translateY(${drag.lastY-drag.startY}px)`;
+      if (drag.moved) { const r=drag.card.getBoundingClientRect(); markAt(r.top+r.height/2); }
+    }
+    drag.scrollRAF=requestAnimationFrame(autoScroll);
+  };
   const cleanup=()=>{
     if (!drag) return;
+    if (drag.scrollRAF) cancelAnimationFrame(drag.scrollRAF);
     clearMarks();
     drag.card.style.transform=''; drag.card.classList.remove('dragging');
     document.body.classList.remove('dragging-card');
@@ -779,11 +794,13 @@ function initCardDrag() {
     const card=handle.closest('[data-panel]'); if(!card) return;
     e.preventDefault(); e.stopPropagation();
     try { handle.setPointerCapture(e.pointerId); } catch {}
-    drag={id:card.dataset.panel,card,handle,pointerId:e.pointerId,startY:e.clientY,moved:false};
+    drag={id:card.dataset.panel,card,handle,pointerId:e.pointerId,startY:e.clientY,lastY:e.clientY,moved:false,scrollRAF:null};
     card.classList.add('dragging'); document.body.classList.add('dragging-card');
+    drag.scrollRAF=requestAnimationFrame(autoScroll);
   });
   stack.addEventListener('pointermove',(e)=>{
     if(!drag || e.pointerId!==drag.pointerId) return;
+    drag.lastY=e.clientY;
     const dy=e.clientY-drag.startY;
     if(Math.abs(dy)>4) drag.moved=true;
     drag.card.style.transform=`translateY(${dy}px)`;
