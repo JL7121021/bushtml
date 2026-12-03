@@ -82,6 +82,8 @@ body.simple-mode .scene.add,body.simple-mode .alert-config,body.simple-mode .ser
 .util-btn:active{box-shadow:var(--in-sm)}
 /* cards */
 .stack{display:flex;flex-direction:column;gap:9px;margin-top:9px}
+.stack-col{display:flex;flex-direction:column;gap:9px;min-width:0}
+.stack-col:empty{display:none}
 .card{background:var(--card-bg);border:1px solid var(--card-line);border-radius:18px;padding:11px;box-shadow:var(--out),0 16px 34px var(--card-shadow)}
 .card-head{display:flex;align-items:center;gap:7px;margin-bottom:6px}
 .card-head h1,.card-head h2{margin:0;font-size:16px;font-weight:700;letter-spacing:-.015em}
@@ -330,8 +332,9 @@ button,a,input,label,[role="button"]{touch-action:manipulation}
 @media(max-width:380px){.ride-count{font-size:33px}.ride-panel{padding:10px}.card{padding:12px}}
 @media(orientation:landscape){
   .app{max-width:min(1100px,100vw);padding-left:max(12px,env(safe-area-inset-left));padding-right:max(12px,env(safe-area-inset-right));padding-top:calc(6px + env(safe-area-inset-top))}
-  .stack{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:start}
-  .stack > .card{min-width:0}
+  .stack{flex-direction:row;gap:10px;align-items:flex-start}
+  .stack-col{gap:10px}
+  .stack-col > .card{min-width:0}
   .card{padding:10px}
   .hero{padding:0 2px}
   .wx-hours{max-width:100%}
@@ -405,7 +408,7 @@ button,a,input,label,[role="button"]{touch-action:manipulation}
     </div>
   </header>
 
-  <main class="stack">
+  <main class="stack"><div class="stack-col" id="stackColL"></div><div class="stack-col" id="stackColR"></div>
     <section class="card bus" id="panelBus" data-panel="bus" aria-labelledby="busTitle">
       <div class="card-head">
         <button class="route-badge" id="routeBtn" type="button" aria-haspopup="dialog" aria-label="選擇路線">1</button>
@@ -619,7 +622,7 @@ button,a,input,label,[role="button"]{touch-action:manipulation}
 <noscript><p style="text-align:center;padding:24px">請開啟 JavaScript 以查看實時班次及天氣。</p></noscript>
 <script>
 'use strict';
-const VERSION='2.2.4';
+const VERSION='2.2.5';
 /* ===== config ===== */
 const API = {
   routes: 'https://data.etabus.gov.hk/v1/transport/kmb/route/',
@@ -734,12 +737,26 @@ function normalizePanelOrder(order) {
   for (const id of PANEL_IDS) if (!out.includes(id)) out.push(id);
   return out;
 }
+function getStackCols() {
+  const stack=$('.stack'), left=$('#stackColL'), right=$('#stackColR');
+  if (!stack) return {stack,left:null,right:null,cols:[]};
+  const landscape=window.matchMedia && window.matchMedia('(orientation: landscape)').matches;
+  return {stack,left,right,cols:(landscape&&left&&right)?[left,right]:[stack]};
+}
 function applyPanelOrder(order=state.panelOrder, persist=false) {
   state.panelOrder=normalizePanelOrder(order);
-  const stack=$('.stack'); if (!stack) return;
-  for (const id of state.panelOrder) {
-    const el=document.querySelector(`[data-panel="${id}"]`);
-    if (el) stack.appendChild(el);
+  const {stack,left,right,cols}=getStackCols(); if (!stack) return;
+  if (cols.length===2) {
+    const colItems=[[],[]];
+    state.panelOrder.forEach((id,i)=>colItems[i%2].push(id));
+    colItems.forEach((ids,ci)=>{
+      const col=cols[ci];
+      ids.forEach(id=>{ const el=document.querySelector(`[data-panel="${id}"]`); if(el) col.appendChild(el); });
+    });
+  } else {
+    const target=left||stack;
+    state.panelOrder.forEach(id=>{ const el=document.querySelector(`[data-panel="${id}"]`); if(el) target.appendChild(el); });
+    if (right) while(right.firstChild) target.appendChild(right.firstChild);
   }
   if (persist) writeJSON(KEYS.panelOrder,state.panelOrder);
 }
@@ -747,24 +764,48 @@ function initCardDrag() {
   const stack=$('.stack'); if (!stack || stack.dataset.dragReady) return;
   stack.dataset.dragReady='1';
   let drag=null;
-  const clearMarks=()=>{ $$('.stack > .card').forEach(c=>c.classList.remove('drop-before','drop-after')); };
-  const targetAt=(center)=>{
+  const clearMarks=()=>{ $$('.stack .card').forEach(c=>c.classList.remove('drop-before','drop-after')); };
+  const visibleCards=()=> $$('.stack [data-panel]').filter(el=>el.style.display!=='none' && el.dataset.panel!==drag?.id);
+  const targetAt=(clientX, centerY)=>{
+    const {cols}=getStackCols();
+    if (cols.length===2) {
+      const rects=cols.map(c=>c.getBoundingClientRect());
+      const ci = Math.abs(clientX - (rects[0].left+rects[0].width/2)) <= Math.abs(clientX - (rects[1].left+rects[1].width/2)) ? 0 : 1;
+      const leftIds=$$('#stackColL [data-panel]').map(e=>e.dataset.panel).filter(id=>id!==drag.id);
+      const rightIds=$$('#stackColR [data-panel]').map(e=>e.dataset.panel).filter(id=>id!==drag.id);
+      const colIds = ci===0 ? leftIds : rightIds;
+      const colCards = $$(ci===0?'#stackColL [data-panel]':'#stackColR [data-panel]').filter(el=>el.dataset.panel!==drag.id);
+      let toIndex=colCards.length;
+      for(let i=0;i<colCards.length;i++){ const b=colCards[i].getBoundingClientRect(); if(centerY < b.top+b.height/2){ toIndex=i; break; } }
+      colIds.splice(toIndex,0,drag.id);
+      const merged=[];
+      const max=Math.max(leftIds.length,rightIds.length);
+      for(let i=0;i<max;i++){ if(leftIds[i]) merged.push(leftIds[i]); if(rightIds[i]) merged.push(rightIds[i]); }
+      if(!merged.includes(drag.id)) merged.push(drag.id);
+      return {order:normalizePanelOrder(merged), colCards, toIndex};
+    }
     const order=state.panelOrder.slice(), from=order.indexOf(drag.id);
     if(from>=0) order.splice(from,1);
     let to=order.length;
-    for(let i=0;i<order.length;i++){
-      const el=document.querySelector(`[data-panel="${order[i]}"]`); if(!el) continue;
-      const box=el.getBoundingClientRect();
-      if(center<box.top+box.height/2){ to=i; break; }
-    }
-    return {order,to};
+    for(let i=0;i<order.length;i++){ const el=document.querySelector(`[data-panel="${order[i]}"]`); if(!el) continue; const box=el.getBoundingClientRect(); if(centerY<box.top+box.height/2){ to=i; break; } }
+    const next=order.slice(); next.splice(to,0,drag.id);
+    const colCards=visibleCards();
+    return {order:normalizePanelOrder(next), colCards, toIndex:to};
   };
-  const markAt=(center)=>{
+  const markAt=(clientX, centerY)=>{
     clearMarks();
-    const {order,to}=targetAt(center);
-    const id=to<order.length?order[to]:order[order.length-1];
+    const {cols}=getStackCols();
+    let colCards=visibleCards();
+    if (cols.length===2) {
+      const rects=cols.map(c=>c.getBoundingClientRect());
+      const ci = Math.abs(clientX - (rects[0].left+rects[0].width/2)) <= Math.abs(clientX - (rects[1].left+rects[1].width/2)) ? 0 : 1;
+      colCards = $$(ci===0?'#stackColL [data-panel]':'#stackColR [data-panel]').filter(el=>el.dataset.panel!==drag.id);
+    }
+    let to=colCards.length;
+    for(let i=0;i<colCards.length;i++){ const b=colCards[i].getBoundingClientRect(); if(centerY<b.top+b.height/2){ to=i; break; } }
+    const id=to<colCards.length?colCards[to].dataset.panel:colCards[colCards.length-1]?.dataset.panel;
     const el=id?document.querySelector(`[data-panel="${id}"]`):null;
-    if(el) el.classList.add(to<order.length?'drop-before':'drop-after');
+    if(el) el.classList.add(to<colCards.length?'drop-before':'drop-after');
   };
   const autoScroll=()=>{
     if(!drag) return;
@@ -776,7 +817,7 @@ function initCardDrag() {
       window.scrollBy(0, dy);
       drag.startY -= dy;
       drag.card.style.transform=`translateY(${drag.lastY-drag.startY}px)`;
-      if (drag.moved) { const r=drag.card.getBoundingClientRect(); markAt(r.top+r.height/2); }
+      if (drag.moved) { const r=drag.card.getBoundingClientRect(); markAt(drag.lastX, r.top+r.height/2); }
     }
     drag.scrollRAF=requestAnimationFrame(autoScroll);
   };
@@ -794,26 +835,25 @@ function initCardDrag() {
     const card=handle.closest('[data-panel]'); if(!card) return;
     e.preventDefault(); e.stopPropagation();
     try { handle.setPointerCapture(e.pointerId); } catch {}
-    drag={id:card.dataset.panel,card,handle,pointerId:e.pointerId,startY:e.clientY,lastY:e.clientY,moved:false,scrollRAF:null};
+    drag={id:card.dataset.panel,card,handle,pointerId:e.pointerId,startX:e.clientX,startY:e.clientY,lastX:e.clientX,lastY:e.clientY,moved:false,scrollRAF:null};
     card.classList.add('dragging'); document.body.classList.add('dragging-card');
     drag.scrollRAF=requestAnimationFrame(autoScroll);
   });
   stack.addEventListener('pointermove',(e)=>{
     if(!drag || e.pointerId!==drag.pointerId) return;
-    drag.lastY=e.clientY;
+    drag.lastY=e.clientY; drag.lastX=e.clientX;
     const dy=e.clientY-drag.startY;
-    if(Math.abs(dy)>4) drag.moved=true;
+    if(Math.abs(dy)>4 || Math.abs(e.clientX-drag.startX)>4) drag.moved=true;
     drag.card.style.transform=`translateY(${dy}px)`;
-    if(drag.moved){ const r=drag.card.getBoundingClientRect(); markAt(r.top+r.height/2); }
+    if(drag.moved){ const r=drag.card.getBoundingClientRect(); markAt(e.clientX, r.top+r.height/2); }
   });
   const finish=(e)=>{
     if(!drag || e.pointerId!==drag.pointerId) return;
     const moved=drag.moved, id=drag.id;
     const r=drag.card.getBoundingClientRect(), center=r.top+r.height/2;
-    const {order,to}=targetAt(center);
+    const {order}=targetAt(e.clientX, center);
     cleanup();
     if(!moved) return;
-    order.splice(to,0,id);
     if(JSON.stringify(order)!==JSON.stringify(state.panelOrder)) applyPanelOrder(order,true);
     toast('卡片順序已保存');
   };
@@ -1173,6 +1213,10 @@ const isFavStop=(id)=>state.favStops.includes(id);
 async function bootstrap() {
   $('#versionTag').textContent='v'+VERSION;
   installIcons(); purgeLegacyPrefs(); loadPrefs(); applyTheme(state.theme); applySimpleMode(); applyPanelOrder(state.panelOrder); initCardDrag(); checkA2HS();
+  window.addEventListener('resize',()=>applyPanelOrder(state.panelOrder));
+  window.addEventListener('orientationchange',()=>setTimeout(()=>applyPanelOrder(state.panelOrder),120));
+  window.addEventListener('resize',()=>applyPanelOrder(state.panelOrder));
+  window.addEventListener('orientationchange',()=>setTimeout(()=>applyPanelOrder(state.panelOrder),120));
   bindEvents(); updateDateLabels(); renderScenes(); renderBus(); renderWalkPresets(); renderLeave(); renderNearby(); renderUtilityButtons(); renderNews(); renderTestStatus();
   const stopMapJob=loadStopMap();
   if (state.nearOn && state.userPos) loadNearbyEtas(true);
