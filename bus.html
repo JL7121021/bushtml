@@ -289,6 +289,13 @@ button,a,input,label,[role="button"]{touch-action:manipulation}
 .news-date,.news-source{flex:none;font-size:9px;color:var(--ink3);font-variant-numeric:tabular-nums}
 .news-source{color:var(--accent)}
 .news-empty,.news-loading{font-size:10.5px;color:var(--ink3);padding:4px 0}
+.spotify-row{display:flex;gap:6px;align-items:center}
+.spotify-input{flex:1;min-width:0;border:0;border-radius:12px;padding:9px 11px;background:var(--surface);box-shadow:var(--in-sm);color:var(--ink);font-size:11px}
+.spotify-input::placeholder{color:var(--ink3)}
+.spotify-actions{display:flex;gap:10px;align-items:center;margin-top:6px;min-height:18px;flex-wrap:wrap}
+.spotify-embed{margin-top:8px}
+.spotify-embed iframe{width:100%;border:0;border-radius:12px;background:var(--surface);box-shadow:var(--in-sm);display:block}
+.spotify-empty{margin:0;font-size:11px;color:var(--ink3);line-height:1.5;padding:10px;border-radius:12px;background:var(--surface);box-shadow:var(--in-sm)}
 .news-credit{margin-top:4px;font-size:9px;color:var(--ink3);line-height:1.5}
 .news-credit a{color:var(--accent);text-decoration:none}
 
@@ -368,6 +375,7 @@ button,a,input,label,[role="button"]{touch-action:manipulation}
   <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v15M6 13l6 6 6-6"/></symbol>
   <symbol id="i-external" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9"/><path d="M19 14v5H5V5h5"/></symbol>
   <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+  <symbol id="i-spotify" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M7.5 9.2c3-.8 6.5-.6 9.2 1M8.2 12.1c2.3-.6 4.9-.4 6.8.8M9 14.8c1.7-.4 3.5-.2 4.9.6"/></symbol>
   <symbol id="i-grip" viewBox="0 0 24 24"><circle cx="9" cy="6" r="1.4" fill="currentColor" stroke="none"/><circle cx="15" cy="6" r="1.4" fill="currentColor" stroke="none"/><circle cx="9" cy="12" r="1.4" fill="currentColor" stroke="none"/><circle cx="15" cy="12" r="1.4" fill="currentColor" stroke="none"/><circle cx="9" cy="18" r="1.4" fill="currentColor" stroke="none"/><circle cx="15" cy="18" r="1.4" fill="currentColor" stroke="none"/></symbol>
   <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
   <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1L3.2 9.5l6.1-.9L12 3Z"/></symbol>
@@ -539,6 +547,26 @@ button,a,input,label,[role="button"]{touch-action:manipulation}
       <div class="news-groups" id="newsList" hidden></div>
     </section>
 
+    <section class="card spotify-card" id="panelSpotify" data-panel="spotify" aria-labelledby="spotifyTitle">
+      <div class="card-head">
+        <div class="head-ico" aria-hidden="true"><svg class="ico" aria-hidden="true"><use href="#i-spotify"></use></svg></div>
+        <h2 id="spotifyTitle">Spotify</h2>
+        <span class="head-note" id="spotifyNote">貼連結播放</span>
+        <button class="drag-handle" type="button" data-drag-panel="spotify" aria-label="拖動排序 Spotify" title="拖動排序"><svg class="ico" aria-hidden="true"><use href="#i-grip"></use></svg></button>
+      </div>
+      <div class="spotify-row">
+        <input id="spotifyInput" class="spotify-input" type="url" inputmode="url" placeholder="貼上 Spotify 歌單／歌曲／專輯連結" autocomplete="off" spellcheck="false">
+        <button class="news-toggle" id="spotifySaveBtn" type="button">載入</button>
+      </div>
+      <div class="spotify-actions">
+        <button class="link-btn" id="spotifyClearBtn" type="button" hidden>清除</button>
+        <a class="link-btn" id="spotifyOpenBtn" href="https://open.spotify.com/" target="_blank" rel="noopener noreferrer" hidden>在 Spotify 開啟 ↗</a>
+      </div>
+      <div class="spotify-embed" id="spotifyEmbed">
+        <p class="spotify-empty">可貼上 Spotify 連結，喺呢度直接播放（歌單／歌曲／專輯／Podcast）。</p>
+      </div>
+    </section>
+
     <section class="card test-card" id="panelTest" data-panel="test" aria-labelledby="testTitle">
       <div class="card-head">
         <div class="head-ico" aria-hidden="true">🧪</div>
@@ -622,7 +650,7 @@ button,a,input,label,[role="button"]{touch-action:manipulation}
 <noscript><p style="text-align:center;padding:24px">請開啟 JavaScript 以查看實時班次及天氣。</p></noscript>
 <script>
 'use strict';
-const VERSION='2.2.7';
+const VERSION='2.2.8';
 /* ===== config ===== */
 const API = {
   routes: 'https://data.etabus.gov.hk/v1/transport/kmb/route/',
@@ -640,7 +668,7 @@ const KEYS = {
   walk:'hkbus.v2.walk', walkPresets:'hkbus.v2.walkPresets', alertRepeat:'hkbus.v2.alertRepeat', sound:'hkbus.v2.sound', bgAuto:'hkbus.v2.bgAuto', simpleMode:'hkbus.v2.simpleMode',
   pos:'hkbus.v2.pos', weather:'hkbus.v2.weather', hourly:'hkbus.v2.hourly', weatherLoc:'hkbus.v2.weatherLoc',
   hourlyStep:'hkbus.v2.hourlyStep', routeNews:'hkbus.v2.routeNews', newsVisible:'hkbus.v2.newsVisible', panelOrder:'hkbus.v2.panelOrder',
-  theme:'hkbus.v2.theme', a2hs:'hkbus.v2.a2hs', nearOn:'hkbus.v2.nearOn', nearCache:'hkbus.v2.nearCache',
+  theme:'hkbus.v2.theme', a2hs:'hkbus.v2.a2hs', nearOn:'hkbus.v2.nearOn', nearCache:'hkbus.v2.nearCache', spotify:'hkbus.v2.spotify',
   favRoutes:'hkbus.v2.favRoutes', favStops:'hkbus.v2.favStops', recentRoutes:'hkbus.v2.recentRoutes',
   scenes:'hkbus.v2.scenes', activeScene:'hkbus.v2.activeScene', alert:'hkbus.v2.alert', etaCache:'hkbus.v2.etaCache',
 };
@@ -704,7 +732,7 @@ function nearestDistrict(pos) {
 }
 
 /* ===== state ===== */
-const DEFAULT_PANEL_ORDER=['hourly','bus','leave','near','weather','news','test'];
+const DEFAULT_PANEL_ORDER=['hourly','bus','leave','near','weather','news','spotify','test'];
 const OLD_PANEL_ORDER=['bus','leave','weather','hourly','news'];
 const state = {
   route:'1', bound:'O', serviceType:'1',
@@ -714,7 +742,7 @@ const state = {
   userPos:null, walkMin:5, walkPresets:[0,5,10,15],
   favRoutes:[], favStops:[], recentRoutes:[], scenes:[], activeScene:null,
   theme:'auto', simpleMode:false, weather:null, hourly:null, weatherLoc:'auto', hourlyStep:3,
-  panelOrder:DEFAULT_PANEL_ORDER.slice(), newsVisible:false, news:null, testDue:0, testMode:'', testAlertInterval:null,
+  panelOrder:DEFAULT_PANEL_ORDER.slice(), newsVisible:false, news:null, spotifyUrl:'', testDue:0, testMode:'', testAlertInterval:null,
   routeNews:{}, routeNewsOpen:false,
   nearOn:false, nearStops:[], nearAt:0, nearLoading:false, nearError:null,
   alertOn:false, alertMax:0, alertCount:0, soundOn:true, audioCtx:null, alertAudio:null, alertPool:[], alertIndex:0, audioUnlocked:false, dueSince:0, alertSuppressedTarget:null, alertStopped:false, userTargetChangeAt:0, wakeLock:null, wakeLockWanted:true, notifyEnabled:false, leaveNotifiedTarget:null, lastLeaveTarget:null, leavePendingTarget:null, skipAlertTarget:null,
@@ -727,7 +755,7 @@ function saveCurrent() { writeJSON(KEYS.current,{route:state.route,bound:state.b
 function routeKey() { return `${state.route}|${state.bound}|${state.serviceType}`; }
 
 /* ===== prefs / migration ===== */
-const PANEL_IDS=['bus','leave','near','weather','hourly','news','test'];
+const PANEL_IDS=['bus','leave','near','weather','hourly','news','spotify','test'];
 function normalizePanelOrder(order) {
   const base=Array.isArray(order)?order.filter(id=>PANEL_IDS.includes(id)):DEFAULT_PANEL_ORDER.slice();
   if (!base.includes('leave')) { const i=base.indexOf('bus'); base.splice(i>=0?i+1:0,0,'leave'); }
@@ -904,6 +932,7 @@ function loadPrefs() {
   state.alertStopped=false;
   state.bgAuto=readJSON(KEYS.bgAuto,false)===true;
   state.simpleMode=readJSON(KEYS.simpleMode,false)===true;
+  state.spotifyUrl=String(readJSON(KEYS.spotify,'')||'');
   state.nearOn=readJSON(KEYS.nearOn,false)===true;
   if (state.nearOn) {
     const nc=readJSON(KEYS.nearCache,null);
@@ -1217,7 +1246,7 @@ async function bootstrap() {
   window.addEventListener('orientationchange',()=>setTimeout(()=>applyPanelOrder(state.panelOrder),120));
   window.addEventListener('resize',()=>applyPanelOrder(state.panelOrder));
   window.addEventListener('orientationchange',()=>setTimeout(()=>applyPanelOrder(state.panelOrder),120));
-  bindEvents(); updateDateLabels(); renderScenes(); renderBus(); renderWalkPresets(); renderLeave(); renderNearby(); renderUtilityButtons(); renderNews(); renderTestStatus();
+  bindEvents(); updateDateLabels(); renderScenes(); renderBus(); renderWalkPresets(); renderLeave(); renderNearby(); renderUtilityButtons(); renderNews(); renderSpotify(); renderTestStatus();
   const stopMapJob=loadStopMap();
   if (state.nearOn && state.userPos) loadNearbyEtas(true);
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(()=>{});
@@ -2489,6 +2518,55 @@ function paintNews(data) {
     return `<div class="news-group"><div class="news-group-head"><a href="${esc(g.home)}" target="_blank" rel="noopener">${esc(g.name)} ↗</a>${fresh}</div><ul class="news-list">${rows||'<li class="news-empty">暫時沒有資料</li>'}</ul></div>`;
   }).join('')+`<div class="news-credit">來源：<a href="https://www.kmb.hk/news.html" target="_blank" rel="noopener">九巴</a> · <a href="https://www.news.gov.hk/tc/index.html" target="_blank" rel="noopener">政府新聞網</a> · <a href="https://www.bbc.com/zhongwen/trad" target="_blank" rel="noopener">BBC 中文</a> · 非官方整合，資料僅供參考</div>`;
 }
+/* ===== spotify ===== */
+function parseSpotify(input) {
+  const s=String(input||'').trim(); if(!s) return null;
+  const uri=s.match(/^spotify:(track|album|playlist|artist|episode|show):([A-Za-z0-9]+)$/i);
+  if (uri) return {type:uri[1].toLowerCase(), id:uri[2]};
+  try {
+    const u=new URL(s);
+    if (!/^(open\.)?spotify\.com$/i.test(u.hostname)) return null;
+    const m=u.pathname.match(/\/(?:intl-[a-z]{2}\/)?(track|album|playlist|artist|episode|show)\/([A-Za-z0-9]+)/i);
+    if (m) return {type:m[1].toLowerCase(), id:m[2]};
+  } catch {}
+  return null;
+}
+function spotifyEmbedURL(ref) {
+  if (!ref) return null;
+  const h = (ref.type==='track' || ref.type==='episode') ? 152 : 352;
+  return {src:`https://open.spotify.com/embed/${ref.type}/${encodeURIComponent(ref.id)}?utm_source=generator`, height:h, open:`https://open.spotify.com/${ref.type}/${ref.id}`};
+}
+function renderSpotify() {
+  const input=$('#spotifyInput'), embed=$('#spotifyEmbed'), open=$('#spotifyOpenBtn'), clear=$('#spotifyClearBtn'), note=$('#spotifyNote');
+  if (!embed) return;
+  const raw=String(state.spotifyUrl||'').trim();
+  if (input && input.value!==raw && document.activeElement!==input) input.value=raw;
+  const ref=parseSpotify(raw);
+  if (!raw) {
+    if (note) note.textContent='貼連結播放';
+    if (open) { open.hidden=true; open.removeAttribute('href'); }
+    if (clear) clear.hidden=true;
+    embed.innerHTML='<p class="spotify-empty">可貼上 Spotify 連結，喺呢度直接播放（歌單／歌曲／專輯／Podcast）。</p>';
+    return;
+  }
+  if (!ref) {
+    if (note) note.textContent='連結無效';
+    if (open) { open.hidden=true; open.removeAttribute('href'); }
+    if (clear) clear.hidden=false;
+    embed.innerHTML='<p class="spotify-empty">呢個 Spotify 連結格式唔支援。請貼上 open.spotify.com 嘅歌單／歌曲／專輯／Podcast 連結。</p>';
+    return;
+  }
+  const e=spotifyEmbedURL(ref);
+  if (note) note.textContent=ref.type;
+  if (open) { open.hidden=false; open.href=e.open; }
+  if (clear) clear.hidden=false;
+  embed.innerHTML=`<iframe title="Spotify 播放器" src="${esc(e.src)}" height="${e.height}" loading="lazy" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin"></iframe>`;
+}
+function saveSpotify(url) {
+  state.spotifyUrl=String(url||'').trim();
+  writeJSON(KEYS.spotify, state.spotifyUrl);
+  renderSpotify();
+}
 function renderNews() {
   const box=$('#newsList'), note=$('#newsNote'), btn=$('#newsToggle'); if (!box||!note||!btn) return;
   box.hidden=!state.newsVisible; note.hidden=state.newsVisible;
@@ -2560,6 +2638,9 @@ function bindEvents() {
     writeJSON(KEYS.hourlyStep,state.hourlyStep); renderHourly(); toast(`逐小時預報：每 ${state.hourlyStep} 小時`);
   });
   $('#newsToggle').addEventListener('click',toggleNews);
+  $('#spotifySaveBtn').addEventListener('click',()=>saveSpotify($('#spotifyInput').value));
+  $('#spotifyInput').addEventListener('keydown',(e)=>{ if(e.key==='Enter'){ e.preventDefault(); saveSpotify($('#spotifyInput').value); } });
+  $('#spotifyClearBtn').addEventListener('click',()=>{ saveSpotify(''); toast('已清除 Spotify 連結'); });
   $('#notifyBtn').addEventListener('click',toggleNotify);
   $('#busHelpBtn').addEventListener('click',()=>{
     const help=$('#busHelp'), btn=$('#busHelpBtn');
